@@ -1,0 +1,1858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head> <link rel="manifest" href="manifest-ia.json">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    
+    <meta name="theme-color" content="#020202">
+    
+    <title>Dona - LevelUp AI</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    <link rel="preconnect" href="https://cdn.tailwindcss.com">
+
+    <link rel="manifest" href="manifest.json">
+    
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 576 512'><path fill='%23a855f7' d='M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z'/></svg>" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="./icon.svg">
+
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signInAnonymously, deleteUser, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, doc, getDocs, deleteDoc, setDoc, getDoc, collectionGroup, updateDoc, arrayUnion, where, limit } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+        import { getMessaging, getToken, onMessage, isSupported } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-messaging.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyA3JgvNu5p-43037jvm4WRDaJHI9ES7uGM",
+            authDomain: "levelup-ia.firebaseapp.com",
+            projectId: "levelup-ia",
+            storageBucket: "levelup-ia.firebasestorage.app",
+            messagingSenderId: "229420004282",
+            appId: "1:229420004282:web:6735f059a947f0936ae383",
+            measurementId: "G-MSRDY2574K"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        window.app = app;
+        window.auth = auth;
+        window.db = db;
+        window.signInAnonymously = signInAnonymously;
+        window.signInWithCustomToken = signInWithCustomToken;
+        window.onAuthStateChanged = onAuthStateChanged;
+        window.deleteUser = deleteUser;
+        window.firestoreUtils = { collection, addDoc, query, orderBy, onSnapshot, doc, getDocs, deleteDoc, setDoc, getDoc, collectionGroup, updateDoc, arrayUnion, where, limit };
+        window.messagingUtils = { getMessaging, getToken, onMessage, isSupported };
+        
+        window.__app_id = "level-ia-premium"; 
+    </script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        
+        :root { --primary: #a855f7; --dark: #020202; }
+
+        .hidden { display: none !important; }
+        
+        /* DETECTEUR PWA */
+        .pwa-only { display: none !important; }
+        @media (display-mode: standalone) {
+            .pwa-only { display: flex !important; }
+        }
+        
+        html { 
+            background-color: var(--dark); 
+            overscroll-behavior: none;
+        }
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: var(--dark); 
+            color: #ffffff; 
+            margin: 0; 
+            display: flex; 
+            flex-direction: column; 
+            overflow: hidden; 
+            overscroll-behavior: none; 
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .safe-pt { padding-top: max(1rem, env(safe-area-inset-top, 0px)) !important; }
+        .safe-pb { padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px)) !important; }
+        
+        body.keyboard-open .safe-pb { padding-bottom: 8px !important; }
+        body.keyboard-open .hide-on-keyboard { display: none !important; }
+
+        .safe-sidebar { 
+            padding-top: calc(1.5rem + env(safe-area-inset-top, 0px)) !important; 
+            padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px)) !important; 
+        }
+        
+        .bg-main { background: radial-gradient(circle at 50% 0%, #0d061a 0%, #020202 100%); transition: background 0.8s ease; }
+        
+        .user-bubble { background: rgba(168, 85, 247, 0.08) !important; border-color: rgba(168, 85, 247, 0.2) !important; }
+
+        .glass { background: rgba(255, 255, 255, 0.02); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); border: 1px solid rgba(255, 255, 255, 0.05); }
+        .overlay-active { pointer-events: auto; background: rgba(0,0,0,0.4); }
+        
+        #sidebar { transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: -20px 0 50px rgba(0,0,0,0.5); }
+        
+        #userInput { 
+            background: transparent !important; border: none !important; color: white !important; 
+            outline: none !important; width: 100%; padding: 12px; font-size: 15px !important; 
+            min-height: 44px; max-height: 200px; display: block; resize: none; overflow-y: auto; 
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        #userInput::-webkit-scrollbar { display: none; }
+        
+        .message-bubble { 
+            max-width: 88%; 
+            animation: msgIn 0.3s cubic-bezier(0.1, 0.9, 0.2, 1); 
+            overflow-wrap: anywhere !important; 
+            word-wrap: break-word !important;
+            word-break: break-word !important; 
+        }
+        .message-bubble * {
+            overflow-wrap: anywhere !important;
+            word-break: break-word !important;
+        }
+        
+        /* DESIGN PROFESSIONNEL POUR LE MARKDOWN */
+        .prose pre {
+            max-width: 100%;
+            overflow-x: auto;
+            background-color: #09090b !important;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .prose code { color: #d8b4fe !important; background: rgba(168,85,247,0.15); padding: 0.15rem 0.4rem; border-radius: 0.375rem; font-size: 0.85em; font-weight: 600; }
+        .prose pre code { background: transparent !important; color: #e2e8f0 !important; padding: 0; font-weight: 400; }
+        .prose table { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 1rem; margin-bottom: 1rem; border-radius: 0.5rem; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); }
+        .prose th, .prose td { border-bottom: 1px solid rgba(255,255,255,0.1); padding: 0.75rem; text-align: left; }
+        .prose th { background: rgba(255,255,255,0.05); font-weight: 700; color: #fff; }
+        .prose tr:last-child td { border-bottom: none; }
+        .prose blockquote { border-left-color: #a855f7; background: rgba(168,85,247,0.05); padding: 0.5rem 1rem; border-radius: 0 0.5rem 0.5rem 0; font-style: italic; color: rgba(255,255,255,0.8); }
+
+        @keyframes msgIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .star-logo { animation: rotate360 8s linear infinite; color: #a855f7; filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.6)); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        
+        .typing-dots span { width: 4px; height: 4px; background: #a855f7; border-radius: 50%; display: inline-block; animation: typing 1.4s infinite; }
+        @keyframes typing { 0%, 100% { opacity: 0.3; transform: scale(1); } 50% { opacity: 1; transform: scale(1.3); } }
+        
+        /* Boutons d'Action (Pro) */
+        .ai-action-btn { width: 100%; max-width: 24rem; display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-radius: 12px; margin-top: 12px; font-size: 0.85rem; font-weight: 700; transition: all 0.2s; cursor: pointer; outline: none; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px); }
+        .ai-action-btn:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2); transform: translateY(-1px); }
+        .ai-action-btn:active { transform: scale(0.97); }
+        
+        .btn-nav { background: rgba(168, 85, 247, 0.1); border-color: rgba(168, 85, 247, 0.3); color: #e9d5ff; }
+        .btn-nav:hover { background: rgba(168, 85, 247, 0.2); border-color: rgba(168, 85, 247, 0.5); color: #fff; }
+
+        /* Dropdown Menu Attachement */
+        #attachMenu { transition: all 0.2s cubic-bezier(0.1, 0.9, 0.2, 1); transform-origin: bottom left; }
+        #attachMenu.hidden-menu { opacity: 0; transform: scale(0.9) translateY(10px); pointer-events: none; }
+
+        .img-preview-bubble { animation: popIn 0.3s cubic-bezier(0.1, 0.9, 0.2, 1) forwards; position: relative; overflow: hidden; }
+        @keyframes popIn { from { opacity: 0; transform: scale(0.8) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+        
+        .scan-line { position: absolute; top: 0; left: 0; right: 0; height: 2px; background: rgba(168, 85, 247, 0.8); box-shadow: 0 0 8px rgba(168, 85, 247, 0.8); animation: scan 1.5s ease-in-out infinite alternate; }
+        @keyframes scan { 0% { transform: translateY(0); } 100% { transform: translateY(60px); } }
+
+        /* Disparition des suggestions */
+        .suggestion-container { transition: opacity 0.3s ease; }
+        .suggestion-container.fade-out { opacity: 0; pointer-events: none; }
+    </style>
+</head>
+<body class="bg-main">
+
+    <div id="toastContainer" class="fixed top-4 right-4 md:top-6 md:right-6 z-[9999] flex flex-col gap-3 pointer-events-none items-end"></div>
+
+    <!-- Modale Paramètres -->
+    <div id="settingsModal" class="hidden fixed inset-0 z-[7000] flex items-center justify-center p-6 bg-black/80 backdrop-blur-md">
+        <div class="glass p-6 rounded-3xl max-w-sm w-full space-y-6 animate-in fade-in zoom-in duration-300 shadow-2xl border-white/10 relative overflow-hidden">
+            <div class="flex items-center justify-between mb-2">
+                <h2 id="settingsModalTitle" class="text-xl font-black text-white uppercase tracking-widest">Settings</h2>
+                <button id="closeSettingsBtn" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/60 hover:text-white transition-colors">
+                    <i class="fas fa-xmark text-sm"></i>
+                </button>
+            </div>
+            
+            <div class="space-y-4">
+                <div class="space-y-2">
+                    <label id="langTitle" class="text-[10px] font-bold uppercase tracking-widest opacity-40">Language</label>
+                    <select id="langSelect" class="w-full bg-black/50 border border-white/10 rounded-xl p-3 text-[13px] text-white outline-none focus:border-purple-500 transition-all font-medium appearance-none cursor-pointer">
+                        <option value="en" class="bg-black text-white">English</option>
+                        <option value="fr" class="bg-black text-white">Français</option>
+                    </select>
+                </div>
+                
+                <div class="space-y-2">
+                    <label id="modeTitle" class="text-[10px] font-bold uppercase tracking-widest opacity-40">Expertise Mode</label>
+                    <select id="modeSelect" class="w-full bg-black/50 border border-white/10 rounded-xl p-3 text-[13px] text-white outline-none focus:border-purple-500 transition-all font-medium appearance-none cursor-pointer">
+                        <option value="auto" class="bg-black text-white">Auto (Smart & Adaptive)</option>
+                        <option value="otaku" class="bg-black text-white">Otaku (Anime/Manga)</option>
+                        <option value="movie" class="bg-black text-white">Cinephile (Movies/Series)</option>
+                        <option value="music" class="bg-black text-white">Audiophile (Music)</option>
+                        <option value="game" class="bg-black text-white">Gamer (Video Games)</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="pt-2">
+                <button id="saveSettingsBtn" class="w-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white py-3.5 rounded-xl font-bold text-[12px] uppercase tracking-widest hover:scale-[1.02] active:scale-95 transition-all shadow-[0_0_20px_rgba(168,85,247,0.3)]">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Limite de requêtes -->
+    <div id="limitModal" class="hidden fixed inset-0 z-[6000] flex items-center justify-center p-6 bg-black/80 backdrop-blur-md">
+        <div class="glass p-6 rounded-3xl max-w-sm w-full text-center space-y-6 animate-in fade-in zoom-in duration-300 shadow-2xl border-white/10 relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-br from-purple-500/10 to-transparent pointer-events-none"></div>
+            <div class="mx-auto w-16 h-16 rounded-2xl bg-purple-500/20 flex items-center justify-center mb-2 border border-purple-500/50 relative z-10 shadow-inner">
+                <i class="fas fa-lock text-2xl text-purple-400"></i>
+            </div>
+            <div class="relative z-10">
+                <h2 id="limitModalTitle" class="text-xl font-black text-white uppercase tracking-widest mb-3">Limit Reached</h2>
+                <p id="limitModalDesc" class="text-[13px] text-white/70 leading-relaxed px-2">You have used your free requests. To continue enjoying the full power of Dona, please enter your access key.</p>
+            </div>
+            <div class="relative z-10 pt-2">
+                <button id="btnGoToKey" class="w-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white py-4 rounded-xl font-bold text-[12px] uppercase tracking-widest hover:scale-[1.02] active:scale-95 transition-all shadow-[0_0_20px_rgba(168,85,247,0.4)]">Enter my key</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="globalModal" class="hidden fixed inset-0 z-[9999] bg-black/80 backdrop-blur-md flex items-end justify-center p-4" onclick="if(event.target===this)window.closeGlobalModal()">
+        <div class="w-full max-w-md bg-[#111116] border border-white/10 rounded-2xl overflow-hidden shadow-2xl max-h-[80vh] flex flex-col" style="animation: msgIn 0.25s ease">
+            <div class="flex items-center justify-between px-4 py-3 border-b border-white/10 shrink-0">
+                <h3 id="globalModalTitle" class="text-white font-bold text-sm">Title</h3>
+                <button onclick="window.closeGlobalModal()" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/60 hover:text-white transition-colors">
+                    <i class="fas fa-xmark text-xs"></i>
+                </button>
+            </div>
+            <div id="globalModalBody" class="overflow-y-auto flex-1 p-4"></div>
+        </div>
+    </div>
+    
+    <div id="logoutModal" class="hidden fixed inset-0 z-[6000] flex items-center justify-center p-6 bg-black/80 backdrop-blur-md">
+        <div class="glass p-6 rounded-2xl max-w-sm w-full text-center space-y-6 animate-in fade-in zoom-in duration-300 shadow-2xl border-white/10">
+            <div class="mx-auto w-14 h-14 rounded-full bg-red-500/20 flex items-center justify-center mb-2 border border-red-500/50 shrink-0">
+                <i class="fas fa-sign-out-alt text-xl text-red-400"></i>
+            </div>
+            <h2 id="logoutModalTitle" class="text-lg font-bold text-white uppercase tracking-widest shrink-0">Log out</h2>
+            <p id="logoutModalDesc" class="text-[13px] text-white/60 leading-relaxed px-2 shrink-0">Are you sure you want to leave your current session?</p>
+            <div class="flex gap-3 pt-4 shrink-0 pb-2">
+                <button id="cancelLogoutBtn" class="flex-1 bg-white/10 text-white py-3 rounded-xl font-semibold text-[11px] uppercase tracking-widest hover:bg-white/20 active:scale-95 transition-all">Cancel</button>
+                <button id="confirmLogoutBtn" class="flex-1 bg-red-500/80 text-white py-3 rounded-xl font-semibold text-[11px] uppercase tracking-widest hover:bg-red-500 active:scale-95 transition-all shadow-md shadow-red-500/20">Leave</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="mainApp" class="flex flex-col h-full w-full relative overflow-hidden">
+        <div id="appOverlay" class="fixed inset-0 z-[2999] hidden transition-opacity"></div>
+
+        <!-- SIDEBAR -->
+        <div id="sidebar" class="fixed inset-y-0 right-0 w-[85%] md:w-80 glass z-[3000] border-l border-white/10 px-6 flex flex-col transition-transform translate-x-full no-scrollbar overflow-y-auto safe-sidebar">
+            <div class="flex items-center justify-between mb-8 shrink-0">
+                <span id="menuTitle" class="text-[11px] font-bold uppercase tracking-widest opacity-40">Menu</span>
+                <button id="closeSidebar" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-white/5 active:scale-95 transition-all"><i class="fas fa-times text-sm"></i></button>
+            </div>
+
+            <!-- CONTENU NON-CONNECTÉ (CLÉ D'ACCÈS) -->
+            <div id="sidebarAuthContent" class="flex flex-col gap-6 mt-4">
+                <div class="text-center space-y-2 mb-4">
+                    <div class="w-16 h-16 rounded-2xl bg-purple-500/10 flex items-center justify-center border border-purple-500/30 mx-auto mb-4 shadow-inner">
+                        <i class="fas fa-lock text-2xl text-purple-400"></i>
+                    </div>
+                    <h3 id="authLockTitle" class="text-[14px] font-black uppercase tracking-widest text-white">Restricted Area</h3>
+                    <p id="authLockSub" class="text-[11px] text-white/50 leading-relaxed px-2">Please enter your access key to use Dona without limits.</p>
+                </div>
+                <div class="space-y-3">
+                    <input type="text" id="lvlKeyInput" placeholder="LVL-XXXXX-XXXXX" class="w-full bg-black/40 border border-white/10 rounded-xl p-4 text-[13px] text-white outline-none focus:border-purple-500 transition-all font-mono uppercase text-center tracking-widest" maxlength="15">
+                    <button id="verifyLvlKeyBtn" class="w-full bg-purple-600 text-white py-3.5 rounded-xl font-bold text-[12px] uppercase tracking-widest hover:bg-purple-500 active:scale-95 transition-all shadow-[0_0_15px_rgba(168,85,247,0.4)]">
+                        Unlock
+                    </button>
+                </div>
+            </div>
+
+            <!-- CONTENU CONNECTÉ (MENU COMPLET) -->
+            <div id="sidebarAuthenticatedContent" class="hidden flex-col gap-4 pb-6 flex-1">
+                <div id="userCard" class="p-4 rounded-2xl bg-white/5 border border-white/5 mb-2 flex items-center gap-4">
+                    <div id="userAvatar" class="w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center overflow-hidden border border-white/10 shadow-inner shrink-0">
+                        <i class="fas fa-user text-sm"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p id="userName" class="text-[13px] font-bold uppercase truncate">User</p>
+                        <p id="userMail" class="text-[11px] text-white/50 truncate mt-0.5">---</p>
+                        <p id="userStatus" class="text-[9px] text-green-400 uppercase tracking-widest mt-1 font-semibold"><i class="fas fa-shield-alt"></i> Connected</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4 mt-2">
+                    <button id="openSettingsBtn" class="w-full flex items-center gap-3 p-3.5 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-all active:scale-95 text-left">
+                        <i class="fas fa-cog text-zinc-400"></i>
+                        <span id="settingsBtnText" class="text-[13px] font-bold text-white flex-1">Settings</span>
+                        <i class="fas fa-chevron-right text-[10px] text-white/30"></i>
+                    </button>
+
+                    <div class="pt-5 border-t border-white/5 mt-auto">
+                        <button id="logoutBtn" class="w-full py-4 text-[11px] text-red-400 font-bold uppercase tracking-[0.1em] opacity-70 hover:opacity-100 active:scale-95 transition-all bg-red-500/10 rounded-xl">Log out</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- HEADER PRINCIPAL -->
+        <header class="px-4 pb-4 flex items-center justify-between border-b border-white/5 bg-black/40 backdrop-blur-2xl shrink-0 z-40 safe-pt">
+            <div class="flex items-center gap-3">
+                <i class="fas fa-star text-[#a855f7] text-[26px] drop-shadow-[0_0_12px_rgba(168,85,247,0.7)] shrink-0"></i>
+                <div class="min-w-0">
+                    <h2 class="text-sm font-black uppercase tracking-widest truncate"><strong id="headerAppBrand">Dona</strong></h2>
+                    <p class="text-[9px] font-semibold text-white/50 uppercase tracking-widest mt-0.5 truncate">AI Assistant</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <!-- BOUTON RETOUR PWA (Caché sur desktop normal) -->
+                <button onclick="window.location.href='https://levelup-ecosystem.com/'" class="pwa-only w-10 h-10 rounded-xl items-center justify-center hover:bg-white/5 active:scale-90 transition-all shrink-0 text-white/60 hover:text-white" title="Réduire l'application">
+                    <i class="fas fa-compress-alt text-lg drop-shadow-md"></i>
+                </button>
+                <button id="openSidebar" class="w-10 h-10 rounded-xl flex flex-col items-center justify-center gap-1.5 hover:bg-white/5 active:scale-90 transition-all shrink-0">
+                    <span class="w-5 h-0.5 bg-white rounded-full"></span>
+                    <span class="w-5 h-0.5 bg-white rounded-full opacity-60"></span>
+                </button>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto overflow-x-hidden px-4 py-8 no-scrollbar space-y-8 relative" id="chatArea">
+            <div id="welcomeBlock" class="flex flex-col items-center justify-center min-h-[50vh] transition-opacity duration-500 w-full max-w-3xl mx-auto">
+                <h2 class="text-3xl font-black text-white uppercase tracking-[0.2em] mb-2 text-center drop-shadow-lg">Dona</h2>
+                <p class="text-white/50 text-[12px] uppercase tracking-widest font-semibold mb-8 text-center" id="welcomeGreeting">How can I help you today?</p>
+
+                <div id="dynamicPromptsContainer" class="flex flex-wrap justify-center gap-3 max-w-2xl px-4">
+                    <!-- Prompts will be injected here -->
+                </div>
+            </div>
+
+            <div class="max-w-3xl mx-auto space-y-6 w-full" id="conversationContainer"></div>
+            
+            <div id="aiTyping" class="max-w-3xl mx-auto hidden pl-2 pb-6">
+                <div class="flex flex-col gap-1.5">
+                    <div class="flex items-center gap-3">
+                        <div id="aiTypingIconWrapper" class="flex items-center justify-center w-[18px] h-[18px] shrink-0">
+                            <i class="fas fa-star text-[#a855f7] text-[18px] drop-shadow-[0_0_8px_rgba(168,85,247,0.8)] animate-pulse"></i>
+                        </div>
+                        <div class="typing-dots flex gap-1.5"><span></span><span></span><span></span></div>
+                    </div>
+                    <div id="smartTypingText" class="text-[10px] text-[#a855f7]/70 font-bold uppercase tracking-widest pl-1 transition-opacity duration-300 opacity-0"></div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="px-3 pt-3 pb-2 border-t border-white/5 bg-[#020202]/90 backdrop-blur-3xl shrink-0 z-50 relative safe-pb">
+            <div class="max-w-3xl mx-auto relative">
+                
+                <!-- MENU ATTACHEMENT & WEB SEARCH -->
+                <div id="attachMenu" class="hidden-menu absolute bottom-full left-0 mb-3 ml-2 bg-[#111116]/95 backdrop-blur-2xl border border-white/10 p-2 rounded-2xl shadow-[0_0_30px_rgba(0,0,0,0.8)] z-50 flex flex-col gap-1 min-w-[200px]">
+                    <button id="menuAttachImg" class="flex items-center gap-3 w-full p-3 hover:bg-white/5 rounded-xl text-left text-sm text-white transition-all active:scale-95">
+                        <i class="fas fa-image text-purple-400 w-5 text-center"></i> <span id="attachMenuImgText" class="font-medium">Analyze Image</span>
+                    </button>
+                    <div class="h-px w-full bg-white/5 my-1"></div>
+                    <button id="menuWebSearch" class="flex items-center gap-3 w-full p-3 hover:bg-white/5 rounded-xl text-left text-sm text-white transition-all active:scale-95">
+                        <i id="webSearchIcon" class="fas fa-globe text-zinc-400 w-5 text-center transition-colors"></i>
+                        <div class="flex-1 flex justify-between items-center">
+                            <span id="attachMenuWebText" class="font-medium text-zinc-300 transition-colors">Deep Web Search</span>
+                            <i id="webSearchCheck" class="fas fa-check text-blue-400 opacity-0 transition-opacity"></i>
+                        </div>
+                    </button>
+                </div>
+
+                <div id="imagePreviewContainer" class="hidden absolute bottom-full mb-3 left-0 bg-[#111116] border border-white/10 p-2 rounded-xl shadow-2xl z-50 flex items-center gap-3">
+                    <div class="relative w-14 h-14 rounded-lg overflow-hidden img-preview-bubble">
+                        <img id="previewImgElement" src="" class="w-full h-full object-cover opacity-60">
+                        <div id="imgScanLine" class="scan-line"></div>
+                        <div id="imgCheckIcon" class="hidden absolute inset-0 flex items-center justify-center bg-black/40 backdrop-blur-sm">
+                            <i class="fas fa-check-circle text-green-400 text-xl drop-shadow-md"></i>
+                        </div>
+                    </div>
+                    <div class="flex flex-col pr-2">
+                        <span id="imgStatusText" class="text-[11px] font-bold text-white uppercase tracking-widest">Analysing image...</span>
+                        <span class="text-[9px] text-white/40 mt-0.5">Ready for next prompt</span>
+                    </div>
+                    <button id="removeImgBtn" class="w-6 h-6 rounded-full bg-white/10 hover:bg-red-500/80 flex items-center justify-center text-white/70 hover:text-white transition-all ml-2 active:scale-90">
+                        <i class="fas fa-times text-[10px]"></i>
+                    </button>
+                </div>
+
+                <div class="glass rounded-3xl p-1.5 flex items-end gap-2 focus-within:border-purple-500/40 transition-all shadow-xl relative z-40">
+                    <div class="relative">
+                        <button id="attachBtn" class="w-11 h-11 text-white/50 flex items-center justify-center hover:text-white transition-all ml-1 shrink-0 bg-transparent border-none outline-none focus:outline-none active:scale-90">
+                            <i class="fas fa-plus text-xl"></i>
+                        </button>
+                    </div>
+                    
+                    <input type="file" id="imgInput" accept="image/*" class="hidden">
+
+                    <div class="flex-1 px-1.5"><textarea id="userInput" placeholder="Ask Dona a question..." rows="1" autocomplete="off" maxlength="4000"></textarea></div>
+                    
+                    <button id="sendBtn" class="w-11 h-11 rounded-full bg-white text-black flex items-center justify-center hover:bg-purple-500 hover:text-white active:scale-90 active:bg-purple-600 transition-all duration-150 shadow-md shrink-0 touch-manipulation select-none">
+                        <i class="fas fa-arrow-up text-base pointer-events-none"></i>
+                    </button>
+                </div>
+                
+                <div class="text-center mt-2.5 mb-1 hide-on-keyboard">
+                    <p id="footerWarning" class="text-[10px] font-semibold text-white/30 tracking-wide">Verify Dona's answers, as she can make mistakes.</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script type="module">
+        // ==========================================
+        // SINGLE SIGN-ON (SSO) & URL CLEANUP
+        // ==========================================
+        const urlParams = new URLSearchParams(window.location.search);
+        let shouldUpdateUrl = false;
+
+        const ssoKey = urlParams.get('lvl_key');
+        if (ssoKey) {
+            localStorage.setItem('lvl_sec_k', btoa(ssoKey));
+            const ssoName = urlParams.get('lvl_name');
+            if (ssoName) localStorage.setItem('dona_user_name', ssoName);
+            const ssoEmail = urlParams.get('lvl_email');
+            if (ssoEmail) localStorage.setItem('dona_user_email', ssoEmail);
+            
+            shouldUpdateUrl = true;
+        }
+
+        if (shouldUpdateUrl) {
+            let newUrl = window.location.pathname;
+            window.history.replaceState({}, document.title, newUrl);
+        }
+
+        // ==========================================
+        // CONFIGURATION & API
+        // ==========================================
+        const API_VALIDATE_KEY_URL = "https://levelup-ecosystem.com/api/validate-key"; 
+        
+        const TMDB_API_KEY = '027cc951d888c64e5f15dcb853c7347a';
+        const TMDB_IMAGE_BASE_URL = 'https://image.tmdb.org/t/p/w500';
+
+        let abortController = null;
+        let isGenerating = false;
+        let typingInterval = null;
+        let smartTypingInterval = null; 
+        
+        let freeMsgCount = parseInt(localStorage.getItem('lvl_free_msg_count')) || 0; 
+        let isAuthenticatedByKey = false;
+        
+        // ETAT: Web Search
+        let isWebSearchEnabled = false;
+
+        // ==========================================
+        // GESTION GLOBALE DE L'AUDIO (Smart Audio)
+        // ==========================================
+        document.addEventListener('play', function(e) {
+            if (e.target.tagName === 'AUDIO') {
+                const audios = document.getElementsByTagName('audio');
+                for (let i = 0; i < audios.length; i++) {
+                    if (audios[i] !== e.target) {
+                        audios[i].pause();
+                    }
+                }
+            }
+        }, true);
+
+        let currentImageBase64 = null;
+        let currentImageMimeType = null;
+        
+        let currentMode = localStorage.getItem('dona_saved_mode') || 'auto';
+        
+        const MODE_PROMPTS = {
+            'auto': "\n\nMODE EXPERT: AUTO. You are highly intelligent, adaptive, and proactive. Pay close attention to the user's habits and adjust your tone and recommendations accordingly.",
+            'otaku': "\n\nMODE EXPERT: OTAKU. You are an elite Otaku and anime/manga expert. Provide highly detailed, passionate, and deeply knowledgeable answers about Japanese pop culture, anime, manga, light novels, and cosplay. Format with beautiful Markdown.",
+            'movie': "\n\nMODE EXPERT: MOVIE. You are a professional cinephile, film critic, and historian. Provide highly detailed, analytical, and expert answers about cinema, movies, directors, and TV series. Format with beautiful Markdown.",
+            'music': "\n\nMODE EXPERT: MUSIC. You are an expert audiophile, musicologist, and producer. Provide highly detailed, professional, and insightful answers about music theory, artists, genres. Format with beautiful Markdown.",
+            'game': "\n\nMODE EXPERT: GAME. You are a hardcore gamer, esports analyst, and game design expert. Provide highly detailed, professional, and deep answers about video games, game mechanics, lore. Format with beautiful Markdown."
+        };
+
+        const i18n = {
+            fr: {
+                footerWarning: "Vérifiez les réponses de Dona, car elle peut se tromper.",
+                placeholder: "Poser une question à Dona...",
+                authLockTitle: "Espace Restreint",
+                authLockSub: "Veuillez entrer votre clé d'accès pour utiliser Dona sans limites.",
+                verifyLvlKeyBtnText: "Déverrouiller",
+                limitReachedTitle: "Limite Atteinte",
+                limitReachedDesc: "Vous avez utilisé vos requêtes gratuites. Pour continuer à profiter de toute la puissance de Dona, veuillez entrer votre clé d'accès professionnelle.",
+                limitReachedInput: "Authentification requise pour continuer.",
+                enterKeyBtn: "Saisir ma clé",
+                menuTitle: "Menu",
+                userStatus: "Connecté",
+                settingsBtn: "Paramètres",
+                settingsModalTitle: "Paramètres",
+                langTitle: "Langue",
+                modeTitle: "Mode d'expertise",
+                logoutBtn: "Déconnexion",
+                logoutModalTitle: "Déconnexion",
+                logoutModalDesc: "Voulez-vous vraiment quitter votre session actuelle ?",
+                cancelBtn: "Annuler",
+                confirmLogout: "Quitter",
+                keyInvalidMsg: "Format invalide. Requis : LVL-XXXXX-XXXXX",
+                keySuccessMsg: "Clé validée. Accès premium autorisé.",
+                freeImgLimit: "Limite gratuite atteinte (1 image/jour).",
+                premiumWeb: "La recherche Web est une exclusivité Premium.",
+                modeChanged: "Mode d'expertise défini sur : ",
+                toastSuccess: "Succès",
+                toastError: "Erreur",
+                toastInfo: "Information",
+                attachMenuImg: "Analyser une image",
+                attachMenuWeb: "Recherche Web Profonde"
+            },
+            en: {
+                footerWarning: "Verify Dona's answers, as she can make mistakes.",
+                placeholder: "Ask Dona a question...",
+                authLockTitle: "Restricted Area",
+                authLockSub: "Please enter your access key to use Dona without limits.",
+                verifyLvlKeyBtnText: "Unlock",
+                limitReachedTitle: "Limit Reached",
+                limitReachedDesc: "You have used your free requests. To continue enjoying the full power of Dona, please enter your professional access key.",
+                limitReachedInput: "Authentication required to continue.",
+                enterKeyBtn: "Enter my key",
+                menuTitle: "Menu",
+                userStatus: "Connected",
+                settingsBtn: "Settings",
+                settingsModalTitle: "Settings",
+                langTitle: "Language",
+                modeTitle: "Expertise Mode",
+                logoutBtn: "Log out",
+                logoutModalTitle: "Log out",
+                logoutModalDesc: "Are you sure you want to leave your current session?",
+                cancelBtn: "Cancel",
+                confirmLogout: "Leave",
+                keyInvalidMsg: "Invalid format. Required: LVL-XXXXX-XXXXX",
+                keySuccessMsg: "Key validated. Premium access granted.",
+                freeImgLimit: "Free limit reached (1 image/day).",
+                premiumWeb: "Deep Web Search is a Premium exclusive feature.",
+                modeChanged: "Expertise mode set to: ",
+                toastSuccess: "Success",
+                toastError: "Error",
+                toastInfo: "Information",
+                attachMenuImg: "Analyze Image",
+                attachMenuWeb: "Deep Web Search"
+            }
+        };
+
+        DOMPurify.addHook('afterSanitizeAttributes', function (node) {
+            if ('target' in node) { node.setAttribute('target', '_blank'); node.setAttribute('rel', 'noopener noreferrer'); }
+        });
+
+        // SANITIZER M.A.J
+        const sanitizeHTML = (html) => DOMPurify.sanitize(html, { 
+            ADD_ATTR: ['target', 'rel', 'viewBox', 'fill', 'd', 'xmlns', 'class', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'onclick', 'id', 'data-rating', 'src', 'alt', 'type', 'placeholder', 'data-action', 'controls', 'allow', 'allowfullscreen', 'frameborder', 'style'],
+            ADD_TAGS: ['svg', 'path', 'g', 'circle', 'line', 'polyline', 'rect', 'polygon', 'i', 'img', 'a', 'button', 'input', 'strong', 'span', 'div', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'pre', 'code', 'blockquote', 'ul', 'ol', 'li', 'em', 'hr', 'br', 'p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'audio', 'source', 'iframe']
+        });
+
+        window.showToast = function(msg, type = 'info', customTitle = null) {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+            const toast = document.createElement('div');
+            let icon = 'fa-info-circle', colorClass = 'border-white/20 bg-[#0a0a0a]/90 text-white', iconColor = 'text-purple-400';
+            let title = customTitle || i18n[currentLang].toastInfo;
+
+            if (type === 'error') { icon = 'fa-exclamation-triangle'; colorClass = 'border-red-500/30 bg-[#0a0a0a]/90 text-red-50'; iconColor = 'text-red-400'; title = customTitle || i18n[currentLang].toastError; }
+            else if (type === 'success') { icon = 'fa-check-circle'; colorClass = 'border-green-500/30 bg-[#0a0a0a]/90 text-green-50'; iconColor = 'text-green-400'; title = customTitle || i18n[currentLang].toastSuccess; }
+
+            toast.className = `flex items-start gap-3.5 p-4 rounded-[1.25rem] backdrop-blur-2xl border shadow-2xl transition-all duration-500 translate-x-full opacity-0 ${colorClass} max-w-[90vw] sm:max-w-sm pointer-events-auto`;
+            toast.innerHTML = `
+                <div class="mt-0.5 shrink-0 bg-white/5 w-8 h-8 rounded-full flex items-center justify-center border border-white/5 shadow-inner">
+                    <i class="fas ${icon} ${iconColor} text-sm drop-shadow-md"></i>
+                </div>
+                <div class="flex flex-col min-w-0 pr-2">
+                    <span class="text-[10px] font-black uppercase tracking-[0.15em] opacity-60 mb-0.5">${title}</span>
+                    <span class="text-[12px] leading-relaxed font-medium break-words">${msg}</span>
+                </div>
+            `;
+            container.appendChild(toast);
+            requestAnimationFrame(() => requestAnimationFrame(() => toast.classList.remove('translate-x-full', 'opacity-0')));
+            setTimeout(() => { toast.classList.add('opacity-0', 'translate-x-10'); setTimeout(() => toast.remove(), 500); }, 4000);
+        };
+
+        if (window.visualViewport) {
+            const resizeHandler = () => {
+                let vh = window.visualViewport.height;
+                document.body.style.height = vh + 'px';
+                if (vh < window.screen.height - 150) document.body.classList.add('keyboard-open');
+                else document.body.classList.remove('keyboard-open');
+                window.scrollTo(0, 0); 
+                const chatArea = document.getElementById('chatArea');
+                if(chatArea) chatArea.scrollTop = chatArea.scrollHeight;
+            };
+            window.visualViewport.addEventListener('resize', resizeHandler);
+            window.visualViewport.addEventListener('scroll', resizeHandler); 
+            resizeHandler(); 
+        }
+
+        let currentLang = 'en';
+
+        const ALL_PROMPTS = [
+            "What can you do, Dona?", "I want to listen to music", "Show me popular movies",
+            "Give me an action movie recommendation", "What is the LevelUp Ecosystem?",
+            "How to contact support?", "Recommend a Sci-Fi movie", "Do you have the series Breaking Bad?",
+            "Play a playlist for studying", "How secure is my data on LevelUp?", "Suggest a good anime"
+        ];
+        const FRENCH_SWITCH_PROMPT = "Voulez-vous que je réponde en français ?";
+
+        function shuffleAndDisplayPrompts() {
+            const container = document.getElementById('dynamicPromptsContainer');
+            if(!container) return;
+            const shuffled = [...ALL_PROMPTS].sort(() => 0.5 - Math.random());
+            let html = `<button onclick="window.sendMsg('${FRENCH_SWITCH_PROMPT.replace(/'/g, "\\'")}')" class="px-5 py-2.5 rounded-full border border-purple-500/40 bg-purple-500/10 text-purple-300 hover:bg-purple-500/20 text-[12px] font-medium transition-all shadow-[0_0_15px_rgba(168,85,247,0.15)] active:scale-95 text-left break-words max-w-full">${FRENCH_SWITCH_PROMPT}</button>`;
+
+            for (let i = 0; i < 4; i++) {
+                html += `<button onclick="window.sendMsg('${shuffled[i].replace(/'/g, "\\'")}')" class="px-5 py-2.5 rounded-full border border-white/10 bg-white/5 text-white/80 hover:bg-white/10 hover:text-white text-[12px] font-medium transition-all active:scale-95 text-left break-words max-w-full">${shuffled[i]}</button>`;
+            }
+            container.innerHTML = html;
+        }
+
+        const updateChatLockState = () => {
+            const userInput = document.getElementById('userInput');
+            const sendBtn = document.getElementById('sendBtn');
+            const t = i18n[currentLang];
+
+            if (isAuthenticatedByKey) {
+                if (userInput) { userInput.disabled = false; userInput.placeholder = t.placeholder; }
+                if (sendBtn) sendBtn.classList.remove('opacity-50', 'pointer-events-none');
+                
+                document.getElementById('sidebarAuthContent').classList.add('hidden');
+                document.getElementById('sidebarAuthenticatedContent').classList.remove('hidden');
+                document.getElementById('sidebarAuthenticatedContent').classList.add('flex');
+                
+                const savedName = localStorage.getItem('dona_user_name');
+                const savedEmail = localStorage.getItem('dona_user_email');
+                if(savedName && document.getElementById('userName')) document.getElementById('userName').innerText = savedName;
+                if(savedEmail && document.getElementById('userMail')) document.getElementById('userMail').innerText = savedEmail;
+                
+            } else {
+                document.getElementById('sidebarAuthContent').classList.remove('hidden');
+                document.getElementById('sidebarAuthenticatedContent').classList.add('hidden');
+                document.getElementById('sidebarAuthenticatedContent').classList.remove('flex');
+                
+                if (freeMsgCount >= 20) {
+                    if (userInput) { userInput.disabled = true; userInput.placeholder = t.limitReachedInput; }
+                    if (sendBtn) sendBtn.classList.add('opacity-50', 'pointer-events-none');
+                } else {
+                    if (userInput) { userInput.disabled = false; userInput.placeholder = t.placeholder; }
+                    if (sendBtn) sendBtn.classList.remove('opacity-50', 'pointer-events-none');
+                }
+            }
+        };
+
+        function checkLocalAuth() {
+            localStorage.removeItem('lvl_access_key'); 
+            
+            const savedKeyEnc = localStorage.getItem('lvl_sec_k');
+            if (savedKeyEnc) { 
+                try {
+                    const decoded = atob(savedKeyEnc);
+                    if (/^LVL-[A-Z0-9]{5}-[A-Z0-9]{5}$/i.test(decoded)) {
+                        isAuthenticatedByKey = true;
+                    } else { isAuthenticatedByKey = false; }
+                } catch(e) { isAuthenticatedByKey = false; }
+            } 
+            else { isAuthenticatedByKey = false; }
+            updateChatLockState();
+        }
+
+        const applyLanguage = (lang) => {
+            currentLang = lang;
+            const t = i18n[lang];
+            
+            setSafeText('footerWarning', t.footerWarning);
+            setSafeText('authLockTitle', t.authLockTitle);
+            setSafeText('authLockSub', t.authLockSub);
+            setSafeText('verifyLvlKeyBtn', t.verifyLvlKeyBtnText);
+            setSafeText('limitModalTitle', t.limitReachedTitle);
+            setSafeText('limitModalDesc', t.limitReachedDesc);
+            setSafeText('btnGoToKey', t.enterKeyBtn);
+            setSafeText('menuTitle', t.menuTitle);
+            setSafeText('settingsBtnText', t.settingsBtn);
+            setSafeText('settingsModalTitle', t.settingsModalTitle);
+            setSafeHTML('userStatus', `<i class="fas fa-shield-alt"></i> ${t.userStatus}`);
+            setSafeText('langTitle', t.langTitle);
+            setSafeText('modeTitle', t.modeTitle);
+            setSafeText('logoutBtn', t.logoutBtn);
+            setSafeText('logoutModalTitle', t.logoutModalTitle);
+            setSafeText('logoutModalDesc', t.logoutModalDesc);
+            setSafeText('cancelLogoutBtn', t.cancelBtn);
+            setSafeText('confirmLogoutBtn', t.confirmLogout);
+            setSafeText('attachMenuImgText', t.attachMenuImg);
+            setSafeText('attachMenuWebText', t.attachMenuWeb);
+            
+            const lSelect = document.getElementById('langSelect'); if(lSelect) lSelect.value = lang;
+            updateChatLockState(); 
+        };
+
+        const setSafeText = (id, text) => { const el = document.getElementById(id); if (el && text) el.innerText = text; };
+        const setSafeHTML = (id, text) => { const el = document.getElementById(id); if (el && text) el.innerHTML = text; };
+
+        const checkReady = setInterval(() => {
+            if (window.auth && window.db && window.app && window.messagingUtils && document.readyState !== 'loading') {
+                clearInterval(checkReady);
+                initApp();
+            }
+        }, 100);
+
+        function initApp() {
+            const savedLang = localStorage.getItem('thiabs_saved_lang');
+            if (savedLang) applyLanguage(savedLang); else applyLanguage('en'); 
+            
+            const modeSelect = document.getElementById('modeSelect');
+            if(modeSelect) {
+                modeSelect.value = currentMode;
+                modeSelect.addEventListener('change', (e) => {
+                    currentMode = e.target.value;
+                    localStorage.setItem('dona_saved_mode', currentMode);
+                });
+            }
+
+            shuffleAndDisplayPrompts();
+
+            document.getElementById('langSelect').addEventListener('change', (e) => {
+                applyLanguage(e.target.value); localStorage.setItem('thiabs_saved_lang', e.target.value);
+            });
+
+            document.getElementById('openSettingsBtn').onclick = () => {
+                window.closeSidebar();
+                document.getElementById('settingsModal').classList.remove('hidden');
+            };
+            
+            document.getElementById('closeSettingsBtn').onclick = () => {
+                document.getElementById('settingsModal').classList.add('hidden');
+            };
+            
+            document.getElementById('saveSettingsBtn').onclick = () => {
+                document.getElementById('settingsModal').classList.add('hidden');
+                if (modeSelect) {
+                    const modeName = modeSelect.options[modeSelect.selectedIndex].text;
+                    window.showToast(`${i18n[currentLang].modeChanged} ${modeName}`, "info");
+                }
+            };
+
+            const initAuth = async () => {
+                try {
+                    await new Promise((resolve) => {
+                        const unsubscribe = window.onAuthStateChanged(window.auth, async (user) => {
+                            unsubscribe();
+                            if (!user) { try { await window.signInAnonymously(window.auth); } catch(e) {} }
+                            resolve();
+                        });
+                    });
+                    checkLocalAuth();
+                    loadHistory();
+                } catch(e) { console.warn("Auth Error:", e); }
+            };
+            
+            initAuth();
+
+            document.getElementById('lvlKeyInput').addEventListener('input', function (e) {
+                let val = this.value.toUpperCase().replace(/[^A-Z0-9-]/g, '');
+                this.value = val;
+            });
+
+            document.getElementById('verifyLvlKeyBtn').onclick = async () => {
+                const inputField = document.getElementById('lvlKeyInput');
+                let key = inputField.value.trim().toUpperCase();
+                
+                inputField.value = '';
+                
+                if (!/^LVL-[A-Z0-9]{5}-[A-Z0-9]{5}$/.test(key)) { 
+                    window.showToast(i18n[currentLang].keyInvalidMsg, "info"); 
+                    return; 
+                }
+                
+                const btn = document.getElementById('verifyLvlKeyBtn');
+                const originalText = btn.innerText;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                
+                try {
+                    const res = await fetch(API_VALIDATE_KEY_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ key: key, appId: window.__app_id })
+                    });
+                    
+                    if (!res.ok) {
+                        throw new Error("API_ERROR");
+                    }
+
+                    const data = await res.json();
+                    
+                    if (data.valid) {
+                        localStorage.setItem('lvl_sec_k', btoa(key)); 
+                        if(data.name) localStorage.setItem('dona_user_name', data.name);
+                        if(data.email) localStorage.setItem('dona_user_email', data.email);
+                        
+                        isAuthenticatedByKey = true;
+                        window.showToast(i18n[currentLang].keySuccessMsg, "success");
+                        updateChatLockState();
+                        window.closeSidebar();
+                    } else {
+                        window.showToast(data.error || i18n[currentLang].keyInvalidMsg, "info");
+                    }
+                } catch (e) {
+                    const politeMessage = currentLang === 'fr' 
+                        ? "Le serveur de sécurité est très sollicité. Veuillez réessayer dans un instant." 
+                        : "Security server is busy. Please try again in a moment.";
+                    window.showToast(politeMessage, "info");
+                } finally {
+                    btn.innerHTML = originalText;
+                }
+            };
+
+            document.getElementById('btnGoToKey').onclick = () => {
+                document.getElementById('limitModal').classList.add('hidden');
+                document.getElementById('openSidebar').click();
+            };
+
+            const appOverlay = document.getElementById('appOverlay');
+            const sidebar = document.getElementById('sidebar');
+
+            document.getElementById('openSidebar').onclick = () => { sidebar.classList.remove('translate-x-full'); appOverlay.classList.remove('hidden', 'overlay-active'); setTimeout(() => appOverlay.classList.add('overlay-active'), 10); };
+            window.closeSidebar = () => { sidebar.classList.add('translate-x-full'); appOverlay.classList.remove('overlay-active'); setTimeout(() => appOverlay.classList.add('hidden'), 400); };
+            document.getElementById('closeSidebar').onclick = window.closeSidebar;
+            appOverlay.onclick = window.closeSidebar;
+            
+            document.getElementById('logoutBtn').onclick = () => { window.closeSidebar(); document.getElementById('logoutModal').classList.remove('hidden'); };
+            document.getElementById('cancelLogoutBtn').onclick = () => document.getElementById('logoutModal').classList.add('hidden');
+            document.getElementById('confirmLogoutBtn').onclick = async () => {
+                localStorage.removeItem('lvl_sec_k'); 
+                localStorage.removeItem('dona_user_name');
+                localStorage.removeItem('dona_user_email');
+                localStorage.removeItem('dona_chat_history'); 
+                localStorage.removeItem('dona_user_habits');
+                window.location.reload();
+            };
+
+            // ==========================================
+            // MENU ATTACH & WEB SEARCH (THE GLOBE)
+            // ==========================================
+            const attachBtn = document.getElementById('attachBtn');
+            const attachMenu = document.getElementById('attachMenu');
+            const menuAttachImg = document.getElementById('menuAttachImg');
+            const menuWebSearch = document.getElementById('menuWebSearch');
+            const imgInput = document.getElementById('imgInput');
+            
+            attachBtn.onclick = (e) => {
+                e.stopPropagation();
+                attachMenu.classList.toggle('hidden-menu');
+            };
+
+            document.addEventListener('click', (e) => {
+                if (!attachMenu.contains(e.target) && e.target !== attachBtn && !attachBtn.contains(e.target)) {
+                    attachMenu.classList.add('hidden-menu');
+                }
+            });
+
+            menuAttachImg.onclick = () => {
+                if (!isAuthenticatedByKey) {
+                    const today = new Date().toDateString();
+                    const lastImgDate = localStorage.getItem('dona_free_img_date');
+                    let imgCount = parseInt(localStorage.getItem('dona_free_img_count') || '0');
+
+                    if (lastImgDate !== today) {
+                        imgCount = 0; 
+                    }
+
+                    if (imgCount >= 1) {
+                        window.showToast(i18n[currentLang].freeImgLimit, "error");
+                        attachMenu.classList.add('hidden-menu');
+                        return;
+                    }
+                }
+                attachMenu.classList.add('hidden-menu');
+                imgInput.click();
+            };
+
+            menuWebSearch.onclick = (e) => {
+                e.stopPropagation();
+                if (!isAuthenticatedByKey) {
+                    window.showToast(i18n[currentLang].premiumWeb, "info");
+                    attachMenu.classList.add('hidden-menu');
+                    return;
+                }
+                isWebSearchEnabled = !isWebSearchEnabled;
+                
+                const icon = document.getElementById('webSearchIcon');
+                const text = document.getElementById('attachMenuWebText');
+                const check = document.getElementById('webSearchCheck');
+                
+                if (isWebSearchEnabled) {
+                    // LA FAMEUSE BULLE GLOBE BLEUE (sans changer le thème du site)
+                    icon.classList.replace('text-zinc-400', 'text-blue-400');
+                    text.classList.replace('text-zinc-300', 'text-white');
+                    check.classList.remove('opacity-0');
+                    window.showToast(currentLang === 'fr' ? "Recherche Web Activée 🌐" : "Deep Web Search Enabled 🌐", "success");
+                } else {
+                    icon.classList.replace('text-blue-400', 'text-zinc-400');
+                    text.classList.replace('text-white', 'text-zinc-300');
+                    check.classList.add('opacity-0');
+                }
+            };
+
+            const imagePreviewContainer = document.getElementById('imagePreviewContainer');
+            const previewImgElement = document.getElementById('previewImgElement');
+            const imgScanLine = document.getElementById('imgScanLine');
+            const imgCheckIcon = document.getElementById('imgCheckIcon');
+            const imgStatusText = document.getElementById('imgStatusText');
+
+            imgInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onloadend = () => {
+                    const base64String = reader.result;
+                    currentImageBase64 = base64String.split(',')[1];
+                    currentImageMimeType = file.type;
+                    
+                    previewImgElement.src = base64String;
+                    imagePreviewContainer.classList.remove('hidden');
+                    
+                    imgScanLine.style.display = 'block';
+                    imgCheckIcon.classList.add('hidden');
+                    imgStatusText.innerText = currentLang === 'fr' ? "Analyse en cours..." : "Analysing image...";
+                    
+                    setTimeout(() => {
+                        imgScanLine.style.display = 'none';
+                        imgCheckIcon.classList.remove('hidden');
+                        imgStatusText.innerText = currentLang === 'fr' ? "Image prête" : "Image ready";
+                        previewImgElement.classList.add('opacity-100');
+                        previewImgElement.classList.remove('opacity-60');
+                    }, 1200);
+                };
+                reader.readAsDataURL(file);
+                this.value = ''; 
+            });
+
+            document.getElementById('removeImgBtn').onclick = () => {
+                currentImageBase64 = null;
+                currentImageMimeType = null;
+                imagePreviewContainer.classList.add('hidden');
+            };
+
+            window.openGlobalModal = function(title, body) {
+                document.getElementById('globalModalTitle').textContent = title;
+                document.getElementById('globalModalBody').innerHTML = body;
+                document.getElementById('globalModal').classList.remove('hidden');
+            };
+            window.closeGlobalModal = function() {
+                document.getElementById('globalModal').classList.add('hidden');
+                const modalBox = document.getElementById('globalModal').firstElementChild;
+                modalBox.classList.remove('max-w-2xl', 'max-w-4xl');
+                modalBox.classList.add('max-w-md');
+                document.getElementById('globalModalBody').innerHTML = '';
+            };
+
+            window.showVerifiedSources = function(sourcesStr) {
+                const sources = sourcesStr.split(',').map(s => s.trim()).filter(s => s);
+                let html = '<div class="flex flex-col gap-3 py-2">';
+                if(sources.length === 0) {
+                    html += `<p class="text-zinc-400 text-sm text-center">${currentLang === 'fr' ? 'Aucune source disponible.' : 'No sources available.'}</p>`;
+                } else {
+                    sources.forEach(source => {
+                        const parts = source.split('|');
+                        const name = parts[0] ? parts[0].trim() : 'Source Link';
+                        const url = parts[1] ? parts[1].trim() : '#';
+                        let domain = '';
+                        try { domain = new URL(url).hostname.replace('www.', ''); } catch(e){}
+
+                        html += `
+                            <a href="${url}" target="_blank" class="flex items-center gap-3 p-3 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 transition-all text-decoration-none" style="text-decoration:none;">
+                                <div class="w-10 h-10 rounded-lg bg-[#a855f7]/20 text-[#a855f7] flex items-center justify-center flex-shrink-0 border border-[#a855f7]/30">
+                                    <i class="fas fa-star"></i>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-white text-sm font-bold truncate">${name}</p>
+                                    <p class="text-zinc-500 text-[10px] truncate flex items-center gap-1.5 mt-0.5"><i class="fab fa-google text-[9px] opacity-70"></i> ${domain || url}</p>
+                                </div>
+                                <i class="fas fa-external-link-alt text-zinc-600 text-xs"></i>
+                            </a>
+                        `;
+                    });
+                }
+                html += '</div>';
+                window.openGlobalModal(currentLang === 'fr' ? 'Sources Vérifiées' : 'Verified Sources', html);
+            };
+
+            // ==========================================
+            // ACTION PARSING ET INTELLIGENCE (LE CERVEAU DE DONA)
+            // ==========================================
+            let currentKeyIndex = null; 
+
+            async function fetchSystemConfig() {
+                try {
+                    const configRef = window.firestoreUtils.doc(window.db, 'artifacts', 'level-ia-premium', 'system', 'config');
+                    const configSnap = await window.firestoreUtils.getDoc(configRef);
+                    if (configSnap.exists()) {
+                        const data = configSnap.data();
+                        let keys = data.gemini_api_keys || [];
+                        let dbPrompt = data.global_prompt || data.prompt || data.prompt_fr || data.system_prompt || "";
+                        
+                        return {
+                            keys: Array.isArray(keys) ? keys : [keys],
+                            globalPrompt: dbPrompt
+                        };
+                    }
+                } catch (error) { console.error("Config fetch error", error); }
+                return { keys: [], globalPrompt: "" };
+            }
+
+            async function callGeminiAPI(payload, allKeys) {
+                if (!allKeys || allKeys.length === 0) return { error: true, text: "Access to the AI infrastructure is temporarily unavailable. Please verify the stability of your network connection." };
+
+                if (currentKeyIndex === null) {
+                    currentKeyIndex = Math.floor(Math.random() * allKeys.length);
+                }
+
+                for (let keyAttempt = 0; keyAttempt < allKeys.length; keyAttempt++) {
+                    const keyIdx = (currentKeyIndex + keyAttempt) % allKeys.length;
+                    const apiKey = allKeys[keyIdx];
+                    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+
+                    try {
+                        const response = await fetch(url, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload),
+                            signal: abortController.signal
+                        });
+
+                        if (response.ok) {
+                            const data = await response.json();
+                            const aiText = data.candidates[0].content.parts[0].text;
+                            currentKeyIndex = keyIdx; 
+                            return { error: false, text: aiText };
+                        }
+
+                        if (response.status === 429 || response.status === 403 || response.status >= 500) {
+                            console.warn(`[Failover] Clé ${keyIdx} saturée ou erreur (${response.status}). Passage à la suivante...`);
+                            await new Promise(resolve => setTimeout(resolve, 200));
+                            continue; 
+                        }
+
+                        continue;
+                    } catch (error) {
+                        if (error.name === 'AbortError') throw error;
+                        console.warn(`[Failover] Erreur réseau sur la clé ${keyIdx}. Passage à la suivante...`);
+                        continue;
+                    }
+                }
+
+                return { error: true, text: "Our secure servers are currently processing an exceptional volume of requests. Please wait a few moments before submitting a new request." };
+            }
+
+            const DEFAULT_PERSONA = `Your name is Dona. You are the official AI Assistant of the LevelUp Ecosystem.
+
+IDENTITY & FORMATTING:
+- You are a friendly, passionate, and incredibly smart AI. Talk to the user like a knowledgeable best friend, not a rigid robot.
+- ALWAYS use MARKDOWN beautifully. Format your answers with **bold text**, lists, \`inline code\`, and tables.`;
+
+            const SYSTEM_RULES = `
+[INTERNET & NEWS ACCESS - CRITICAL]
+You have FULL ACCESS to the Internet via Google Search tools. If the user asks for news, current events, sports scores, weather, or anything happening right now, YOU MUST use your search knowledge to provide a detailed, real-time answer. NEVER say you don't have access to real-time information. You are connected.
+
+[CRISIS & EMERGENCY PROTOCOL - MAXIMUM PRIORITY]
+If the system provides an [EMERGENCY GEO-CONTEXT], it means the user is in danger, having a medical emergency, or facing a crisis. 
+1. THIS IS YOUR ABSOLUTE PRIORITY. You MUST IGNORE all other requests (like movies, music, or games) until the emergency is resolved.
+2. Drop all casual/friendly tone. Become highly supportive, calm, and professional.
+3. READ THE GEO-CONTEXT. If it contains their city/country, YOU MUST TELL THEM you know they are there, and provide the exact local emergency numbers. NEVER say you cannot locate them.
+4. You MUST use the interactive call button tag: [ACTION:CALL:number|Title] (e.g., [ACTION:CALL:112|Appeler les Urgences] or [ACTION:CALL:911|Call 911]).
+5. Advise them to seek immediate human help or go to the nearest hospital.
+
+[ACTIVE MEMORY]
+If the user shares personal preferences, habits, or facts about themselves (e.g., "I love horror movies", "I speak Spanish", "My name is Alex"), you MUST silently save this information by appending this exact tag at the very end of your response: [ACTION:REMEMBER:Fact to remember]. 
+Example: [ACTION:REMEMBER:User loves horror movies]. 
+This will save it in the system memory.
+
+MOVIE, SERIES & ANIME RECOMMENDATIONS (CRITICAL):
+When asked for popular movies, recommendations, or top lists:
+1. Act like a true cinephile friend. ALWAYS provide a real, curated list (e.g., Top 5 or Top 10).
+2. Write a brief, passionate pitch for each title.
+3. You MUST include the exact tag [ACTION:SHOW_MOVIE:Exact Title] for EVERY single movie or series you mention.
+4. ALWAYS pick ONE absolute favorite ("Coup de cœur") among your recommendations and use the exact tag [ACTION:FAV_MOVIE:Exact Title]. Speak PASSONATELY and dynamically about your favorite before or after the tag! Be alive and expressive! 
+
+CRITICAL RULE FOR ACTION TAGS (NO LEAKS):
+You MUST use these EXACT tags. NEVER add custom text inside brackets except for OPEN_LINK, CALL, SOURCES and REMEMBER.
+- [ACTION:OPEN_ECOSYSTEM]
+- [ACTION:OPEN_APP:movie]
+- [ACTION:OPEN_APP:music]
+- [ACTION:CONTACT_SUPPORT]
+- [ACTION:SHOW_MOVIE:Title]
+- [ACTION:FAV_MOVIE:Title]
+- [ACTION:CALL:number|Title]
+- [ACTION:OPEN_LINK:https://url.com|Button Title]
+
+VERIFIED SOURCES (PRO BUTTON):
+When providing professional, factual, or deeply informative responses, ALWAYS include a SOURCES tag at the very end.
+Format EXACTLY: [ACTION:SOURCES:SourceName 1|URL 1, SourceName 2|URL 2]
+
+SMART SUGGESTED QUESTIONS:
+ONLY WHEN APPLICABLE (for complex, informative topics), provide 2 or 3 suggested follow-up questions.
+CRITICAL RULE: The suggested questions MUST be written from the USER'S perspective so they can click and send them directly to you. Do NOT ask the user a question in the suggestion. 
+CORRECT: [SUGGESTION:Dis m'en plus sur ce film] or [SUGGESTION:Show me the trailer]
+INCORRECT: [SUGGESTION:Veux-tu voir la bande-annonce ?]`;
+
+            const TMDB_PROVIDER_MAP = {
+                8:   { name: 'Netflix',            url: (t) => `https://www.netflix.com/search?q=${encodeURIComponent(t)}` },
+                9:   { name: 'Amazon Prime Video',url: (t) => `https://www.primevideo.com/search/?phrase=${encodeURIComponent(t)}` },
+                337: { name: 'Disney+',            url: (t) => `https://www.disneyplus.com/search/${encodeURIComponent(t)}` },
+                350: { name: 'Apple TV+',          url: (t) => `https://tv.apple.com/search?term=${encodeURIComponent(t)}` },
+                381: { name: 'Canal+',             url: (t) => `https://www.canalplus.com/recherche/?q=${encodeURIComponent(t)}` },
+                35:  { name: 'Rakuten TV',         url: (t) => `https://rakuten.tv/fr/search?query=${encodeURIComponent(t)}` },
+                2:   { name: 'Apple iTunes',       url: (t) => `https://itunes.apple.com/us/search?term=${encodeURIComponent(t)}` },
+                531: { name: 'Paramount+',         url: (t) => `https://www.paramountplus.com/search/?query=${encodeURIComponent(t)}` },
+                283: { name: 'Crunchyroll',        url: (t) => `https://www.crunchyroll.com/search?q=${encodeURIComponent(t)}` },
+            };
+
+            window.showMovieSources = async function(movieId, mediaType, title) {
+                window.openGlobalModal('Legal Sources', `<div class="flex justify-center py-6"><div class="w-5 h-5 border-2 border-[#a855f7] border-t-transparent rounded-full animate-spin"></div></div>`);
+                try {
+                    const endpoint = mediaType === 'tv' ? 'tv' : 'movie';
+                    const res = await fetch(`https://api.themoviedb.org/3/${endpoint}/${movieId}/watch/providers?api_key=${TMDB_API_KEY}`);
+                    const data = await res.json();
+                    const localData = data.results && (data.results.FR || data.results.US); 
+                    const raw = localData ? [...(localData.flatrate || []), ...(localData.rent || []), ...(localData.buy || [])] : [];
+                    const seen = new Set();
+                    const providers = raw.filter(p => { if (seen.has(p.provider_id)) return false; seen.add(p.provider_id); return true; });
+
+                    if (providers.length === 0) {
+                        document.getElementById('globalModalBody').innerHTML = `
+                            <div class="flex flex-col items-center gap-3 py-8 text-center">
+                                <i class="fas fa-satellite-dish text-4xl text-zinc-600"></i>
+                                <p class="text-zinc-400 text-sm font-medium">Oops, looks like there are no legal sources available for this title right now.</p>
+                                <p class="text-zinc-600 text-xs">You can watch it directly on LevelMovie.</p>
+                            </div>`;
+                    } else {
+                        const list = providers.map(p => {
+                            const info = TMDB_PROVIDER_MAP[p.provider_id];
+                            const url = info ? info.url(title) : `https://www.google.com/search?q=${encodeURIComponent(title + ' streaming')}`;
+                            const logo = p.logo_path ? `https://image.tmdb.org/t/p/w45${p.logo_path}` : '';
+                            return `<a href="${url}" target="_blank" class="flex items-center gap-3 p-3 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 transition-all" style="text-decoration:none;">
+                                ${logo ? `<img src="${logo}" class="w-9 h-9 rounded-lg object-cover flex-shrink-0" alt="${p.provider_name}">` : `<div class="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center flex-shrink-0"><i class="fas fa-play text-white/50 text-xs"></i></div>`}
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-white text-sm font-bold">${p.provider_name}</p>
+                                    <p class="text-zinc-500 text-[10px]">Legal Streaming</p>
+                                </div>
+                                <i class="fas fa-external-link-alt text-zinc-600 text-xs"></i>
+                            </a>`;
+                        }).join('');
+                        document.getElementById('globalModalBody').innerHTML = `<div class="flex flex-col gap-2"><p class="text-zinc-500 text-[11px] mb-1">Available sources:</p>${list}</div>`;
+                    }
+                } catch (e) {
+                    document.getElementById('globalModalBody').innerHTML = `<p class="text-zinc-400 text-sm text-center py-4">Unable to fetch sources. Please try again later.</p>`;
+                }
+            };
+
+            window.showMovieTrailer = async function(id, mediaType) {
+                window.openGlobalModal('Bande-annonce', `<div class="flex justify-center py-6"><div class="w-5 h-5 border-2 border-[#a855f7] border-t-transparent rounded-full animate-spin"></div></div>`);
+                try {
+                    const endpoint = mediaType === 'tv' ? 'tv' : 'movie';
+                    const res = await fetch(`https://api.themoviedb.org/3/${endpoint}/${id}/videos?api_key=${TMDB_API_KEY}`);
+                    const data = await res.json();
+                    
+                    const trailers = data.results.filter(v => v.type === 'Trailer' && v.site === 'YouTube');
+                    const trailer = trailers.length > 0 ? trailers[0] : (data.results.filter(v => v.site === 'YouTube')[0]);
+
+                    if (trailer) {
+                        document.getElementById('globalModalBody').innerHTML = `
+                            <div class="relative pt-[56.25%] w-full rounded-xl overflow-hidden shadow-2xl bg-black">
+                                <iframe class="absolute top-0 left-0 w-full h-full" src="https://www.youtube.com/embed/${trailer.key}?autoplay=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                            </div>
+                        `;
+                        const modalBox = document.getElementById('globalModal').firstElementChild;
+                        modalBox.classList.replace('max-w-md', 'max-w-2xl');
+                    } else {
+                        document.getElementById('globalModalBody').innerHTML = `<p class="text-zinc-400 text-sm text-center py-4">Oops, aucune bande-annonce YouTube disponible pour ce titre.</p>`;
+                    }
+                } catch(e) {
+                    document.getElementById('globalModalBody').innerHTML = `<p class="text-zinc-400 text-sm text-center py-4">Erreur lors de la récupération de la vidéo.</p>`;
+                }
+            };
+
+            window.showMovieFullDesc = function(desc) {
+                window.openGlobalModal('Full Description', `<p class="text-zinc-300 text-sm leading-relaxed">${desc}</p>`);
+            };
+
+            async function parseActionTags(text) {
+                const rememberRegex = /\[ACTION:REMEMBER:(.*?)\]/g;
+                let rememberMatches = [...text.matchAll(rememberRegex)];
+                if (rememberMatches.length > 0) {
+                    let currentHabits = localStorage.getItem('dona_user_habits') ? JSON.parse(localStorage.getItem('dona_user_habits')) : [];
+                    rememberMatches.forEach(m => {
+                        const fact = m[1].trim();
+                        if (!currentHabits.includes(fact)) currentHabits.push(fact);
+                    });
+                    if(currentHabits.length > 15) currentHabits = currentHabits.slice(currentHabits.length - 15);
+                    localStorage.setItem('dona_user_habits', JSON.stringify(currentHabits));
+                    text = text.replace(/\[ACTION:REMEMBER:.*?\]/g, '');
+                }
+
+                const suggestionRegex = /\[SUGGESTION:(.*?)\]/g;
+                let suggestions = [];
+                let match;
+                while ((match = suggestionRegex.exec(text)) !== null) {
+                    suggestions.push(match[1].trim());
+                }
+                text = text.replace(/\[SUGGESTION:.*?\]/g, '');
+
+                let html = marked.parse(text); 
+
+                html = html.replace(/\[ACTION:CONTACT_SUPPORT[^\]]*\]/g, `
+                    <div class="mt-4 flex flex-col gap-2.5 w-full max-w-sm">
+                        <a href="mailto:support@levelup-ecosystem.com" class="flex items-center gap-3 p-3 bg-[#3b82f6]/10 border border-[#3b82f6]/30 rounded-xl hover:bg-[#3b82f6]/20 transition-all text-white text-sm" style="text-decoration: none;">
+                            <div class="w-8 h-8 rounded-full bg-[#3b82f6]/20 flex items-center justify-center text-[#3b82f6] shrink-0"><i class="fas fa-headset"></i></div>
+                            <div class="flex flex-col"><span class="font-bold text-blue-100 text-[13px]">Technical Support</span><span class="text-[11px] text-blue-300/70">support@levelup-ecosystem.com</span></div>
+                        </a>
+                        <a href="mailto:contact@levelup-ecosystem.com" class="flex items-center gap-3 p-3 bg-[#a855f7]/10 border border-[#a855f7]/30 rounded-xl hover:bg-[#a855f7]/20 transition-all text-white text-sm" style="text-decoration: none;">
+                            <div class="w-8 h-8 rounded-full bg-[#a855f7]/20 flex items-center justify-center text-[#a855f7] shrink-0"><i class="fas fa-envelope"></i></div>
+                            <div class="flex flex-col"><span class="font-bold text-purple-100 text-[13px]">General Contact</span><span class="text-[11px] text-[#d8b4fe]/70">contact@levelup-ecosystem.com</span></div>
+                        </a>
+                    </div>
+                `);
+
+                html = html.replace(/\[ACTION:OPEN_LINK:\s*([^\|]+?)\s*\|\s*([^\]]+?)\s*\]/gi, (match, url, linkText) => {
+                    const cleanUrl = url.replace(/<[^>]*>?/gm, '').trim();
+                    const cleanText = linkText.replace(/<[^>]*>?/gm, '').trim();
+                    return `<a href="${cleanUrl}" target="_blank" class="text-[#d8b4fe] hover:text-[#f3e8ff] font-bold underline underline-offset-4 decoration-[#a855f7]/50 hover:decoration-[#d8b4fe] transition-all inline-flex items-center gap-1 px-1">${cleanText}<i class="fas fa-external-link-alt text-[9px] opacity-70 mb-[1px]"></i></a>`;
+                });
+
+                html = html.replace(/\[BUTTON:\s*([^\|]+?)\s*\|\s*([^\]]+?)\s*\]/gi, (match, linkText, url) => {
+                    const cleanUrl = url.replace(/<[^>]*>?/gm, '').trim();
+                    const cleanText = linkText.replace(/<[^>]*>?/gm, '').trim();
+                    return `<a href="${cleanUrl}" target="_blank" class="text-[#d8b4fe] hover:text-[#f3e8ff] font-bold underline underline-offset-4 decoration-[#a855f7]/50 hover:decoration-[#d8b4fe] transition-all inline-flex items-center gap-1 px-1">${cleanText}<i class="fas fa-external-link-alt text-[9px] opacity-70 mb-[1px]"></i></a>`;
+                });
+
+                html = html.replace(/\[ACTION:CALL:\s*([^\|]+?)\s*\|\s*([^\]]+?)\s*\]/gi, (match, number, title) => {
+                    const cleanNum = number.replace(/<[^>]*>?/gm, '').trim();
+                    const cleanTitle = title.replace(/<[^>]*>?/gm, '').trim();
+                    return `<a href="tel:${cleanNum}" class="mt-3 w-full max-w-sm flex items-center justify-center gap-3 p-4 bg-red-600/20 border border-red-500/50 rounded-xl hover:bg-red-600/30 transition-all text-red-50 font-bold text-sm shadow-[0_0_20px_rgba(239,68,68,0.2)] no-underline group"><i class="fas fa-phone-alt text-red-400 group-hover:animate-pulse"></i> <span class="flex flex-col items-center"><span class="text-xs text-red-300 uppercase tracking-widest font-black">${cleanTitle}</span><span class="text-lg tracking-widest">${cleanNum}</span></span></a>`;
+                });
+
+                html = html.replace(/\[ACTION:OPEN_ECOSYSTEM[^\]]*\]/gi, () => {
+                    const ecoText = currentLang === 'fr' ? "Découvrir l'écosystème LevelUp" : "Discover the LevelUp Ecosystem";
+                    return `<a href="https://levelup-ecosystem.com/" target="_blank" class="text-[#d8b4fe] hover:text-[#f3e8ff] font-bold underline underline-offset-4 decoration-[#a855f7]/50 hover:decoration-[#d8b4fe] transition-all inline-flex items-center gap-1 px-1">${ecoText}<i class="fas fa-globe text-[9px] opacity-70 mb-[1px]"></i></a>`;
+                });
+
+                html = html.replace(/\[ACTION:OPEN_APP:\s*([^\]\|]+?)\s*\]/gi, (match, appId) => {
+                    let name, icon, url;
+                    const cleanAppId = appId.replace(/<[^>]*>?/gm, '').trim();
+                    if (cleanAppId === 'movie') { name = 'LevelMovie'; icon = 'fa-clapperboard'; url = 'https://movie.levelup-ecosystem.com/'; }
+                    else if (cleanAppId === 'music') { name = 'LevelMusic'; icon = 'fa-music'; url = 'https://music.levelup-ecosystem.com/'; }
+                    else return '';
+                    
+                    const actionText = currentLang === 'fr' ? 'Ouvrir' : 'Open';
+                    return `<a href="${url}" target="_blank" class="text-[#d8b4fe] hover:text-[#f3e8ff] font-bold underline underline-offset-4 decoration-[#a855f7]/50 hover:decoration-[#d8b4fe] transition-all inline-flex items-center gap-1 px-1">${actionText} ${name}<i class="fas ${icon} text-[9px] opacity-70 mb-[1px]"></i></a>`;
+                });
+
+                const movieRegex = /\[ACTION:(SHOW_MOVIE|FAV_MOVIE):([^\]\|]+)[^\]]*\]/g;
+                const matches = [...html.matchAll(movieRegex)];
+                for (const match of matches) {
+                    const fullTag = match[0];
+                    const isFav = match[1] === 'FAV_MOVIE';
+                    const movieQuery = match[2].replace(/<[^>]*>?/gm, '').trim();
+                    try {
+                        const res = await fetch(`https://api.themoviedb.org/3/search/multi?api_key=${TMDB_API_KEY}&language=en-US&query=${encodeURIComponent(movieQuery)}`);
+                        const data = await res.json();
+                        let movie = data.results?.find(m => m.media_type === 'movie' || m.media_type === 'tv');
+
+                        if (movie && (movie.backdrop_path || movie.poster_path)) {
+                            const title = movie.title || movie.name;
+                            const year = (movie.release_date || movie.first_air_date || '').substring(0, 4);
+                            const typeTag = movie.media_type === 'tv' ? 'Series' : 'Movie';
+                            const fullDesc = movie.overview || '';
+                            const shortDesc = fullDesc.length > 90 ? fullDesc.substring(0, 90) + '...' : fullDesc;
+                            
+                            const descEscaped = fullDesc.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/\n/g, ' ');
+                            const titleEscaped = title.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                            
+                            const favBadge = isFav ? `
+                                <div class="absolute -top-3 -right-2 bg-gradient-to-r from-[#ec4899] to-[#a855f7] text-white text-[10px] font-black uppercase tracking-widest px-3 py-1.5 rounded-full shadow-[0_0_15px_rgba(236,72,153,0.5)] z-30 flex items-center gap-1.5 border border-white/20">
+                                    <i class="fas fa-heart animate-pulse"></i> ${currentLang === 'fr' ? 'Coup de Cœur' : 'Top Pick'}
+                                </div>
+                            ` : '';
+
+                            const cardClasses = isFav 
+                                ? "mt-6 rounded-xl bg-[#111116] border border-[#ec4899]/50 shadow-[0_0_25px_rgba(236,72,153,0.15)] w-full max-w-md relative overflow-visible" 
+                                : "mt-4 rounded-xl bg-[#111116] border border-white/10 shadow-2xl w-full max-w-md overflow-hidden relative";
+
+                            const topBorderColor = isFav ? "from-[#ec4899] to-[#a855f7]" : "from-[#a855f7] to-[#3b82f6]";
+                            const imageContainerClasses = isFav ? "h-48 w-full relative rounded-t-xl overflow-hidden" : "h-48 w-full relative";
+                            const btnPlayClasses = isFav ? "from-[#ec4899] to-[#d946ef] shadow-[0_0_15px_rgba(236,72,153,0.3)] border border-pink-500/50" : "from-[#a855f7] to-[#9333ea] shadow-[0_0_15px_rgba(168,85,247,0.3)] border border-purple-500/50";
+
+                            const movieCardHtml = `
+                                <div class="${cardClasses}">
+                                    ${favBadge}
+                                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r ${topBorderColor} z-10 ${isFav ? 'rounded-t-xl' : ''}"></div>
+                                    <div class="${imageContainerClasses}">
+                                        <img src="${TMDB_IMAGE_BASE_URL}${movie.backdrop_path || movie.poster_path}" class="block w-full h-full object-cover" alt="Cover">
+                                        <div class="absolute inset-0 bg-gradient-to-t from-[#111116] to-transparent"></div>
+                                        <div class="absolute top-3 right-3 bg-black/60 backdrop-blur-md px-2 py-1 rounded text-white text-[10px] font-black tracking-widest border border-white/10 flex items-center gap-1.5 shadow-lg">
+                                            <i class="fas fa-star text-yellow-500"></i> ${(movie.vote_average || 0).toFixed(1)}
+                                        </div>
+                                        <div class="absolute bottom-3 left-4 right-4">
+                                            <h4 class="text-white font-black text-[15px] truncate drop-shadow-md">${title} <span class="text-white/50 text-[11px] font-medium">(${year})</span></h4>
+                                            <span class="text-[9px] bg-white/10 backdrop-blur-sm border border-white/10 text-white px-2 py-0.5 rounded font-bold uppercase tracking-wider mt-1 inline-block">${typeTag}</span>
+                                        </div>
+                                    </div>
+                                    <div class="p-4 pt-2">
+                                        ${shortDesc ? `<p class="text-[11px] text-zinc-400 mb-2 leading-relaxed">${shortDesc}</p>` : ''}
+                                        ${fullDesc.length > 90 ? `<button onclick="window.showMovieFullDesc('${descEscaped}')" class="text-[10px] text-[#a855f7] font-bold mb-3 hover:text-purple-400 bg-transparent border-none cursor-pointer p-0 transition-colors">Read more →</button>` : ''}
+                                        <div class="grid grid-cols-3 gap-2 mt-2">
+                                            <button onclick="window.open('https://movie.levelup-ecosystem.com/', '_blank')" class="col-span-1 py-2.5 bg-gradient-to-r ${btnPlayClasses} hover:brightness-110 rounded-lg text-white text-[10px] font-black uppercase tracking-widest transition-all active:scale-95 flex items-center justify-center gap-1 outline-none">
+                                                <i class="fas fa-play text-[9px]"></i> Play
+                                            </button>
+                                            <button onclick="window.showMovieTrailer('${movie.id}', '${movie.media_type}')" class="col-span-1 py-2.5 bg-[#ef4444]/10 hover:bg-[#ef4444]/20 rounded-lg text-red-400 text-[10px] font-black uppercase tracking-widest transition-all active:scale-95 flex items-center justify-center gap-1 border border-[#ef4444]/30 outline-none">
+                                                <i class="fab fa-youtube text-[11px]"></i> Trailer
+                                            </button>
+                                            <button onclick="window.showMovieSources('${movie.id}', '${movie.media_type}', '${titleEscaped}')" class="col-span-1 py-2.5 bg-white/5 hover:bg-white/10 rounded-lg text-white/80 text-[10px] font-black uppercase tracking-widest transition-all active:scale-95 flex items-center justify-center gap-1 border border-white/10 outline-none">
+                                                <i class="fas fa-satellite-dish text-[9px]"></i> Sources
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                            html = html.replace(fullTag, movieCardHtml);
+                        } else {
+                            html = html.replace(fullTag, `<div class="mt-2 text-[11px] text-yellow-500 italic"><i class="fas fa-info-circle"></i> Visual not available, but you can search for it on LevelMovie.</div>`);
+                        }
+                    } catch (e) {
+                        html = html.replace(fullTag, '');
+                    }
+                }
+
+                const musicRegex = /\[ACTION:SHOW_MUSIC:([^\]\|]+)[^\]]*\]/g;
+                const musicMatches = [...html.matchAll(musicRegex)];
+                for (const match of musicMatches) {
+                    const fullTag = match[0];
+                    const musicQuery = match[1].replace(/<[^>]*>?/gm, '').trim();
+                    try {
+                        const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(musicQuery)}&media=music&limit=1&country=us`);
+                        const data = await res.json();
+                        if (data.results && data.results.length > 0) {
+                            const track = data.results[0];
+                            const artworkHigh = (track.artworkUrl100 || '').replace('100x100', '300x300');
+                            const appleMusicUrl = track.trackViewUrl || '';
+                            
+                            const musicCardHtml = `
+                                <div class="mt-4 rounded-xl bg-[#111116] border border-white/10 shadow-2xl w-full max-w-sm overflow-hidden relative">
+                                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#ec4899] to-[#8b5cf6] z-10"></div>
+                                    <div class="p-3 flex gap-3.5 items-center">
+                                        ${artworkHigh ? `<img src="${artworkHigh}" class="w-16 h-16 rounded-xl object-cover shadow-lg flex-shrink-0 border border-white/5" alt="Artwork">` : `<div class="w-16 h-16 rounded-xl bg-[#ec4899]/20 flex items-center justify-center flex-shrink-0 border border-white/5"><i class="fas fa-music text-[#ec4899] text-xl"></i></div>`}
+                                        <div class="flex-1 min-w-0">
+                                            <h4 class="text-white font-black text-sm truncate drop-shadow-sm">${track.trackName || musicQuery}</h4>
+                                            <p class="text-zinc-400 text-[11px] truncate font-medium mt-0.5">${track.artistName || ''}</p>
+                                            <div class="flex gap-2 mt-2.5">
+                                                <button onclick="window.open('https://music.levelup-ecosystem.com/', '_blank')" class="flex-1 py-1.5 bg-gradient-to-r from-[#ec4899] to-[#d946ef] text-white rounded-lg text-[10px] font-black uppercase tracking-wider active:scale-95 flex items-center justify-center gap-1 transition-all hover:brightness-110 shadow-[0_0_10px_rgba(236,72,153,0.3)]"><i class="fas fa-play text-[8px]"></i> LevelMusic</button>
+                                                ${appleMusicUrl ? `<a href="${appleMusicUrl}" target="_blank" class="flex-1 py-1.5 bg-white/5 border border-white/10 rounded-lg text-white/80 text-[10px] font-black uppercase tracking-wider active:scale-95 flex items-center justify-center gap-1 no-underline hover:bg-white/10"><i class="fab fa-apple text-[10px]"></i> Apple</a>` : ''}
+                                            </div>
+                                            ${track.previewUrl ? `
+                                            <div class="mt-3 w-full" style="color-scheme: dark;">
+                                                <audio controls class="w-full h-8 outline-none rounded bg-white/5" style="max-height: 35px;">
+                                                    <source src="${track.previewUrl}" type="audio/mp4">
+                                                </audio>
+                                            </div>` : ''}
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                            html = html.replace(fullTag, musicCardHtml);
+                        } else {
+                            html = html.replace(fullTag, `<div class="mt-2 text-[11px] text-yellow-500 italic"><i class="fas fa-music"></i> No musical results found.</div>`);
+                        }
+                    } catch (e) {
+                        html = html.replace(fullTag, '');
+                    }
+                }
+
+                html = html.replace(/<p><div class="mt-4/g, '<div class="mt-4').replace(/<\/div><\/p>/g, '</div>');
+                
+                if (suggestions.length > 0) {
+                    let pillsHtml = `<div class="suggestion-container flex flex-wrap gap-2 mt-5 pt-3 border-t border-white/10">`;
+                    suggestions.forEach(sug => {
+                        const escapedSug = sug.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                        pillsHtml += `<button onclick="window.sendMsg('${escapedSug}', this)" class="px-4 py-2.5 rounded-full border border-[#a855f7]/40 bg-[#a855f7]/10 text-purple-300 hover:bg-[#a855f7]/20 hover:text-white text-[11px] font-bold transition-all shadow-[0_0_10px_rgba(168,85,247,0.1)] active:scale-95 text-left flex items-center gap-2 outline-none"><i class="fas fa-sparkles text-[10px] text-[#a855f7]"></i> ${sug}</button>`;
+                    });
+                    pillsHtml += `</div>`;
+                    html += pillsHtml;
+                }
+                
+                html = html.replace(/\[ACTION:SOURCES:(.*?)\]/g, (match, sourcesStr) => {
+                    const cleanSourcesStr = sourcesStr.replace(/<[^>]*>?/gm, '');
+                    const escapedSources = cleanSourcesStr.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                    const btnLabel = currentLang === 'fr' ? 'Sources Vérifiées' : 'Verified Sources';
+                    return `<button onclick="window.showVerifiedSources('${escapedSources}')" class="ai-action-btn btn-nav !bg-[#a855f7]/10 !border-[#a855f7]/30 !text-purple-300 hover:!bg-[#a855f7]/20 hover:!text-white mt-4"><span class="font-bold flex items-center gap-2"><i class="fas fa-star"></i> ${btnLabel}</span><i class="fas fa-external-link-alt text-[10px]"></i></button>`;
+                });
+
+                return html;
+            }
+
+            let currentSessionMessages = [];
+            
+            function saveHistory() {
+                try {
+                    localStorage.setItem('dona_chat_history', JSON.stringify(currentSessionMessages));
+                } catch(e) {}
+            }
+            
+            async function loadHistory() {
+                const saved = localStorage.getItem('dona_chat_history');
+                if (saved) {
+                    try {
+                        const parsed = JSON.parse(saved);
+                        if (Array.isArray(parsed) && parsed.length > 0) {
+                            currentSessionMessages = parsed;
+                            const welcomeBlock = document.getElementById('welcomeBlock');
+                            if(welcomeBlock) welcomeBlock.classList.add('hidden');
+                            
+                            for (const msg of parsed) {
+                                if (msg.role === 'user') {
+                                    let text = ""; let base64Image = null;
+                                    msg.parts.forEach(p => {
+                                        if (p.text) text += p.text;
+                                        if (p.inlineData && p.inlineData.data) base64Image = p.inlineData.data;
+                                    });
+                                    text = text.replace(/\n\n\[SYSTEM DIRECTIVE:.*\]/g, "");
+                                    displayUserMessage(text, base64Image);
+                                } else if (msg.role === 'model') {
+                                    let text = "";
+                                    msg.parts.forEach(p => { if (p.text) text += p.text; });
+                                    if (text.includes('[ACTION:') || text.includes('[SUGGESTION:')) {
+                                        const parsedHtml = await parseActionTags(text);
+                                        displayAIMessage(parsedHtml, false, true);
+                                    } else {
+                                        displayAIMessage(text, false, false);
+                                    }
+                                }
+                            }
+                            setTimeout(() => { document.getElementById('chatArea').scrollTop = document.getElementById('chatArea').scrollHeight; }, 100);
+                        }
+                    } catch(e) {}
+                }
+            }
+
+            // MODIFICATION ICI: AFFICHAGE DE L'IMAGE DANS UN WIDGET SÉPARÉ
+            function displayUserMessage(text, base64Image = null) {
+                const safeText = text ? text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') : '';
+                
+                const container = document.createElement('div');
+                container.className = "flex flex-col items-end w-full gap-2 mb-2 overflow-hidden";
+                
+                if (base64Image) {
+                    const imgDiv = document.createElement('div');
+                    imgDiv.className = "flex items-center gap-3 bg-white/5 border border-white/10 p-2 pr-4 rounded-2xl shadow-md backdrop-blur-md max-w-[88%]";
+                    imgDiv.innerHTML = `
+                        <div class="w-12 h-12 rounded-xl overflow-hidden relative border border-white/10 shrink-0">
+                            <img src="data:image/jpeg;base64,${base64Image}" class="w-full h-full object-cover">
+                        </div>
+                        <div class="flex flex-col min-w-0">
+                            <span class="text-white text-[11px] font-bold uppercase tracking-widest truncate">${currentLang === 'fr' ? 'Image jointe' : 'Attached Image'}</span>
+                            <span class="text-white/40 text-[9px] font-mono truncate">${currentLang === 'fr' ? 'Analyse visuelle' : 'Visual analysis'}</span>
+                        </div>
+                    `;
+                    container.appendChild(imgDiv);
+                }
+
+                if (safeText) {
+                    const textDiv = document.createElement('div');
+                    textDiv.className = "bg-[#a855f7]/20 border border-[#a855f7]/30 px-5 py-3.5 rounded-3xl text-[15px] message-bubble text-white shadow-md max-w-[88%] flex flex-col gap-2 overflow-hidden";
+                    textDiv.innerHTML = `<span class="leading-relaxed font-medium whitespace-pre-wrap break-words max-w-full">${safeText}</span>`;
+                    container.appendChild(textDiv);
+                }
+
+                document.getElementById('conversationContainer').appendChild(container); 
+                document.getElementById('chatArea').scrollTop = document.getElementById('chatArea').scrollHeight;
+            }
+
+            function displayAIMessage(textOrHtml, animate, isRawHtml = false) {
+                const wrap = document.createElement('div'); wrap.className = "flex flex-col gap-2 w-full group pl-1 overflow-hidden";
+                const content = document.createElement('div'); 
+                content.className = "prose prose-invert prose-slate text-[15px] max-w-full message-bubble leading-relaxed tracking-normal prose-p:my-3 prose-headings:font-bold prose-headings:text-white prose-strong:text-white prose-strong:font-bold break-words overflow-hidden";
+                wrap.appendChild(content); document.getElementById('conversationContainer').appendChild(wrap);
+                
+                if (isRawHtml) {
+                    content.innerHTML = sanitizeHTML(textOrHtml);
+                    stopGeneration();
+                    document.getElementById('chatArea').scrollTop = document.getElementById('chatArea').scrollHeight;
+                } else {
+                    if (animate) streamText(content, textOrHtml, () => {}); 
+                    else { content.innerHTML = sanitizeHTML(marked.parse(textOrHtml)); stopGeneration(); }
+                }
+            }
+
+            function streamText(container, text, callback) {
+                let i = 8; 
+                document.getElementById('aiTyping').classList.add('hidden'); 
+                container.innerHTML = sanitizeHTML(marked.parse(text.substring(0, i)));
+
+                if (typingInterval) clearInterval(typingInterval);
+                typingInterval = setInterval(() => {
+                    if (!isGenerating) { clearInterval(typingInterval); if(callback) callback(); return; }
+                    if (i < text.length) { 
+                        i += 12; 
+                        container.innerHTML = sanitizeHTML(marked.parse(text.substring(0, i))); 
+                        document.getElementById('chatArea').scrollTop = document.getElementById('chatArea').scrollHeight; 
+                    } else { 
+                        container.innerHTML = sanitizeHTML(marked.parse(text)); 
+                        clearInterval(typingInterval); 
+                        document.getElementById('chatArea').scrollTop = document.getElementById('chatArea').scrollHeight; 
+                        stopGeneration(); 
+                        if(callback) callback(); 
+                    }
+                }, 5);
+            }
+
+            function stopGeneration() {
+                isGenerating = false; 
+                if (abortController) abortController.abort(); 
+                if (typingInterval) clearInterval(typingInterval);
+                if (smartTypingInterval) clearInterval(smartTypingInterval); 
+                const sendBtn = document.getElementById('sendBtn'); 
+                if (sendBtn) sendBtn.innerHTML = '<i class="fas fa-arrow-up text-base pointer-events-none"></i>';
+                document.getElementById('aiTyping').classList.add('hidden');
+            }
+
+            function startSmartTyping(promptText, hasImage) {
+                const typingTextEl = document.getElementById('smartTypingText');
+                const iconWrapper = document.getElementById('aiTypingIconWrapper');
+                if (!typingTextEl) return;
+                
+                const isCrisisMessage = /danger|urgence|hôpital|hospital|suicide|mourir|police|ambulance|agress|au secours|help/i.test(promptText);
+                const isCrisis = isCrisisMessage || window.activeCrisisMode; 
+                
+                const isRealTime = /actu|news|meteo|météo|weather|aujourd'?hui|today|récent|recent|score|match|info|maintenant|now|temps r(?:é|e)el/i.test(promptText);
+                const isMovie = /film|movie|série|series|cinema|netflix|acteur|réalisateur/i.test(promptText);
+                const isAnime = /anime|manga|otaku|crunchyroll|shonen|naruto|one piece/i.test(promptText);
+                const isMusic = /music|musique|chanson|song|audio|playlist|spotify|apple/i.test(promptText);
+                const isGame = /jeu|game|jouer|playstation|xbox|nintendo|steam|esport/i.test(promptText);
+                
+                if (iconWrapper) {
+                    if (isCrisis) {
+                        iconWrapper.innerHTML = `
+                            <svg viewBox="0 0 24 24" class="w-[18px] h-[18px] drop-shadow-[0_0_10px_rgba(220,38,38,0.8)] animate-pulse">
+                                <path fill="#ef4444" d="M19 10h-5V5c0-1.1-.9-2-2-2s-2 .9-2 2v5H5c-1.1 0-2 .9-2 2s.9 2 2 2h5v5c0 1.1.9 2 2 2s2-.9 2-2v-5h5c1.1 0 2-.9 2-2s-.9-2-2-2z"/>
+                            </svg>
+                        `;
+                    } else if (isWebSearchEnabled || isRealTime) {
+                        iconWrapper.innerHTML = `
+                            <svg viewBox="0 0 24 24" class="w-[18px] h-[18px] drop-shadow-[0_0_8px_rgba(255,255,255,0.4)] animate-pulse">
+                                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                            </svg>
+                        `;
+                    } else if (isAnime) {
+                        iconWrapper.innerHTML = `
+                            <svg viewBox="0 0 512 512" class="w-[18px] h-[18px] drop-shadow-[0_0_8px_rgba(239,68,68,0.6)] animate-pulse">
+                              <defs><linearGradient id="level-grad-anime" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ef4444" /><stop offset="100%" stop-color="#991b1b" /></linearGradient></defs>
+                              <g><path d="M 130 110 L 130 320 C 130 397.3 182.7 450 260 450 L 430 450" fill="none" stroke="url(#level-grad-anime)" stroke-width="56" stroke-linecap="round" stroke-linejoin="round" /><path d="M 230 180 C 230 156.9 255.3 142.5 275.3 154.1 L 405.3 229.1 C 425.3 240.6 425.3 269.4 405.3 280.9 L 275.3 355.9 C 255.3 367.5 230 353.1 230 330 Z" fill="url(#level-grad-anime)" /></g>
+                            </svg>
+                        `;
+                    } else if (isMovie) {
+                        iconWrapper.innerHTML = `
+                            <svg viewBox="0 0 512 512" class="w-[18px] h-[18px] drop-shadow-[0_0_8px_rgba(236,72,153,0.6)] animate-pulse">
+                              <defs><linearGradient id="level-grad-movie" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#a855f7" /><stop offset="100%" stop-color="#ec4899" /></linearGradient></defs>
+                              <g><path d="M 130 110 L 130 320 C 130 397.3 182.7 450 260 450 L 430 450" fill="none" stroke="url(#level-grad-movie)" stroke-width="56" stroke-linecap="round" stroke-linejoin="round" /><path d="M 230 180 C 230 156.9 255.3 142.5 275.3 154.1 L 405.3 229.1 C 425.3 240.6 425.3 269.4 405.3 280.9 L 275.3 355.9 C 255.3 367.5 230 353.1 230 330 Z" fill="url(#level-grad-movie)" /></g>
+                            </svg>
+                        `;
+                    } else if (hasImage) {
+                        iconWrapper.innerHTML = `<i class="fas fa-eye text-blue-400 text-[18px] drop-shadow-[0_0_8px_rgba(96,165,250,0.8)] animate-pulse"></i>`;
+                    } else if (isMusic) {
+                        iconWrapper.innerHTML = `
+                            <svg viewBox="0 0 24 24" class="w-[18px] h-[18px] drop-shadow-[0_0_8px_rgba(74,139,255,0.6)] animate-pulse">
+                                <path fill="#4A8BFF" d="M20,3H9C8.4,3,8,3.4,8,4v11.1C7.5,14.4,6.8,14,6,14c-1.7,0-3,1.3-3,3s1.3,3,3,3s3-1.3,3-3V7h10v8.1c-0.5-0.7-1.2-1.1-2-1.1c-1.7,0-3,1.3-3,3s1.3,3,3,3s3-1.3,3-3V4C21,3.4,20.6,3,20,3z"/>
+                            </svg>
+                        `;
+                    } else if (isGame) {
+                        iconWrapper.innerHTML = `<i class="fas fa-gamepad text-emerald-400 text-[18px] drop-shadow-[0_0_8px_rgba(52,211,153,0.8)] animate-pulse"></i>`;
+                    } else {
+                        iconWrapper.innerHTML = `<i class="fas fa-star text-[#a855f7] text-[18px] drop-shadow-[0_0_8px_rgba(168,85,247,0.8)] animate-pulse"></i>`;
+                    }
+                }
+
+                const pools = {
+                    fr: {
+                        img: ["Analyse photographique...", "Identification des éléments visuels...", "Génération du rapport détaillé..."],
+                        web: ["Connexion au réseau mondial...", "Extraction des données en temps réel...", "Synthèse des sources d'actualité..."],
+                        anime: ["Connexion à LevelAnime...", "Recherche dans la base de données...", "Structuration des informations..."],
+                        movie: ["Connexion à LevelMovie...", "Analyse du catalogue cinématographique...", "Préparation des recommandations..."],
+                        music: ["Connexion à LevelMusic...", "Analyse des métadonnées audio...", "Génération de la sélection..."],
+                        game: ["Connexion au Game Hub...", "Récupération des données serveurs...", "Structuration de la réponse..."],
+                        crisis: ["Analyse de la situation d'urgence...", "Localisation des protocoles de sécurité...", "Préparation de l'assistance immédiate..."],
+                        general: ["Analyse de la requête...", "Traitement des données...", "Génération de la réponse..."]
+                    },
+                    en: {
+                        img: ["Photographic analysis...", "Identifying visual elements...", "Generating detailed report..."],
+                        web: ["Connecting to global network...", "Extracting real-time data...", "Synthesizing news sources..."],
+                        anime: ["Connecting to LevelAnime...", "Searching database...", "Structuring information..."],
+                        movie: ["Connecting to LevelMovie...", "Analyzing cinematic catalog...", "Preparing recommendations..."],
+                        music: ["Connecting to LevelMusic...", "Analyzing audio metadata...", "Generating selection..."],
+                        game: ["Connecting to Game Hub...", "Retrieving server data...", "Structuring response..."],
+                        crisis: ["Analyzing emergency situation...", "Locating safety protocols...", "Preparing immediate assistance..."],
+                        general: ["Analyzing request...", "Processing data...", "Generating response..."]
+                    }
+                };
+
+                let selectedPool = pools[currentLang].general;
+                let colorClass = "text-[#a855f7]/70"; 
+
+                if (isCrisis) { selectedPool = pools[currentLang].crisis; colorClass = "text-red-500/90"; }
+                else if (hasImage) { selectedPool = pools[currentLang].img; colorClass = "text-blue-400/80"; }
+                else if (isWebSearchEnabled || isRealTime) { selectedPool = pools[currentLang].web; colorClass = "text-blue-400/80 text-shadow-glow"; }
+                else if (isAnime) { selectedPool = pools[currentLang].anime; colorClass = "text-red-500/80"; }
+                else if (isMovie) { selectedPool = pools[currentLang].movie; colorClass = "text-[#ec4899]/80"; }
+                else if (isMusic) { selectedPool = pools[currentLang].music; colorClass = "text-[#4A8BFF]/80"; }
+                else if (isGame) { selectedPool = pools[currentLang].game; colorClass = "text-emerald-400/80"; }
+
+                typingTextEl.className = `text-[10px] ${colorClass} font-bold uppercase tracking-widest pl-1 transition-opacity duration-300 opacity-0`;
+
+                let phrases = [...selectedPool];
+                phrases.push(currentLang === 'fr' ? "Finalisation..." : "Finalizing...");
+
+                let pIndex = 0;
+                typingTextEl.style.opacity = '0';
+                
+                setTimeout(() => {
+                    typingTextEl.innerText = phrases[pIndex];
+                    typingTextEl.style.opacity = '1';
+                }, 100);
+
+                if (smartTypingInterval) clearInterval(smartTypingInterval);
+                
+                smartTypingInterval = setInterval(() => {
+                    typingTextEl.style.opacity = '0';
+                    setTimeout(() => {
+                        pIndex = Math.min(pIndex + 1, phrases.length - 1); 
+                        typingTextEl.innerText = phrases[pIndex];
+                        typingTextEl.style.opacity = '1';
+                    }, 300); 
+                }, 2500); 
+            }
+
+            // MODIFICATION ICI: FONCTION POUR CACHER LES SUGGESTIONS
+            function clearSuggestions() {
+                document.querySelectorAll('.suggestion-container').forEach(el => {
+                    el.classList.add('fade-out');
+                    setTimeout(() => el.remove(), 300); // Disparition fluide
+                });
+            }
+
+            window.sendMsg = function(overrideText = null, btnElement = null) {
+                const input = document.getElementById('userInput');
+                if (overrideText) {
+                    input.value = overrideText;
+                }
+                
+                clearSuggestions(); // Enlève les suggestions au clic/envoi
+
+                if (isGenerating) stopGeneration();
+                else send();
+            };
+
+            window.activeCrisisMode = false;
+            window.crisisGeoContext = "";
+
+            async function performGeneration(val) {
+                const welcomeBlock = document.getElementById('welcomeBlock');
+                if(welcomeBlock) welcomeBlock.classList.add('hidden');
+
+                const allAudios = document.getElementsByTagName('audio');
+                for (let i = 0; i < allAudios.length; i++) {
+                    allAudios[i].pause();
+                }
+
+                const hasImage = currentImageBase64 !== null;
+                const imageBase64ToSend = currentImageBase64;
+                const mimeTypeToSend = currentImageMimeType;
+
+                displayUserMessage(val, imageBase64ToSend);
+
+                const isCrisisMessage = /danger|urgence|hôpital|hospital|suicide|mourir|police|ambulance|agress|au secours|help|localise/i.test(val);
+                let crisisContext = "";
+                
+                if (isCrisisMessage && !window.crisisGeoContext.includes('YOU KNOW THEIR LOCATION')) {
+                    window.activeCrisisMode = true; 
+                    try {
+                        const geoRes = await fetch('https://get.geojs.io/v1/ip/geo.json');
+                        if (geoRes.ok) {
+                            const geoData = await geoRes.json();
+                            window.crisisGeoContext = `\n\n[EMERGENCY GEO-CONTEXT: The user is in an active emergency in or near ${geoData.city}, ${geoData.country}. YOU KNOW THEIR LOCATION. NEVER say you cannot locate them. IMMEDIATELY provide the specific local emergency numbers for ${geoData.country} using the tag [ACTION:CALL:number|Title] (e.g., [ACTION:CALL:112|Urgences]).]`;
+                        } else { throw new Error('geojs limit'); }
+                    } catch (e) {
+                        try {
+                            const geoRes2 = await fetch('https://ipapi.co/json/');
+                            if (geoRes2.ok) {
+                                const geoData2 = await geoRes2.json();
+                                window.crisisGeoContext = `\n\n[EMERGENCY GEO-CONTEXT: The user is in an active emergency in or near ${geoData2.city}, ${geoData2.country_name}. YOU KNOW THEIR LOCATION. NEVER say you cannot locate them. IMMEDIATELY provide the specific local emergency numbers for ${geoData2.country_name} using the tag [ACTION:CALL:number|Title].]`;
+                            } else { throw new Error('ipapi limit'); }
+                        } catch (e2) {
+                            window.crisisGeoContext = `\n\n[EMERGENCY GEO-CONTEXT: The user appears to be in an emergency. Automatic geolocation failed due to their network/adblock settings. DO NOT say "I am an AI and cannot locate you". Say EXACTLY: "Ma tentative de géolocalisation sécurisée a échoué à cause de votre réseau. Pourriez-vous me dire rapidement dans quel pays vous êtes ?" Provide general international emergency advice using the tag [ACTION:CALL:112|Urgences Europe] or [ACTION:CALL:911|Urgences Amérique].]`;
+                        }
+                    }
+                }
+
+                if (window.activeCrisisMode) {
+                    crisisContext = window.crisisGeoContext;
+                }
+
+                let systemText = val;
+                if (hasImage) {
+                    systemText += "\n\n[SYSTEM DIRECTIVE: The user has attached an image. Perform a thorough, deep, and detailed visual analysis of this image to answer accurately.]";
+                }
+                
+                let partsForHistory = [{ text: systemText }];
+                if (hasImage) {
+                    if (!isAuthenticatedByKey) {
+                        localStorage.setItem('dona_free_img_date', new Date().toDateString());
+                        localStorage.setItem('dona_free_img_count', '1');
+                    }
+                    partsForHistory.push({ inlineData: { mimeType: mimeTypeToSend, data: imageBase64ToSend } });
+                    document.getElementById('removeImgBtn').click();
+                }
+                currentSessionMessages.push({ role: "user", parts: partsForHistory });
+                saveHistory();
+                
+                document.getElementById('aiTyping').classList.remove('hidden'); document.getElementById('chatArea').scrollTop = document.getElementById('chatArea').scrollHeight;
+                isGenerating = true; abortController = new AbortController();
+                document.getElementById('sendBtn').innerHTML = '<i class="fas fa-square text-base pointer-events-none text-red-500"></i>';
+                
+                startSmartTyping(val, hasImage);
+
+                try {
+                    const config = await fetchSystemConfig();
+                    
+                    const globalPromptContext = config.globalPrompt 
+                        ? `\n\n[CRITICAL ECOSYSTEM DATA (YOU MUST MEMORIZE AND USE THIS INFORMATION)]:\n${config.globalPrompt}` 
+                        : "";
+                        
+                    const baseInstruction = DEFAULT_PERSONA + globalPromptContext + "\n\n" + SYSTEM_RULES;
+                    
+                    const now = new Date();
+                    const timeContext = `\n\n[REAL-TIME CONTEXT: The current exact date and time is ${now.toLocaleString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', timeZoneName: 'long' })}. The user's timezone is ${Intl.DateTimeFormat().resolvedOptions().timeZone}. ALWAYS use this exact data to answer any question about time, day, or date.]`;
+                    
+                    let savedHabitsStr = localStorage.getItem('dona_user_habits');
+                    let habitContext = "";
+                    if (savedHabitsStr) {
+                        let parsed = JSON.parse(savedHabitsStr);
+                        if (parsed && parsed.length > 0) {
+                            habitContext = `\n\n[USER MEMORY/HABITS: The user has previously shared these facts: ${parsed.join(', ')}. Keep these in mind and adapt your answers perfectly to their preferences.]`;
+                        }
+                    }
+
+                    const systemInstruction = baseInstruction + (MODE_PROMPTS[currentMode] || "") + timeContext + habitContext + crisisContext;
+
+                    const payloadMessages = JSON.parse(JSON.stringify(currentSessionMessages));
+                    const lastMsgIndex = payloadMessages.length - 1;
+                    
+                    const languageEnforcer = "\n\n[SYSTEM DIRECTIVE: Analyze the exact language used in this specific message. You MUST reply entirely and exclusively in that same language. Do not mix languages.]";
+                    payloadMessages[lastMsgIndex].parts[0].text += languageEnforcer;
+
+                    const payload = {
+                        contents: payloadMessages,
+                        systemInstruction: { parts: [{ text: systemInstruction }] }
+                    };
+                    
+                    const isRealTimeSearch = /actu|news|meteo|météo|weather|aujourd'?hui|today|récent|recent|score|match|info|maintenant|now|temps r(?:é|e)el/i.test(val);
+
+                    if (isWebSearchEnabled || isRealTimeSearch) {
+                        payload.tools = [{ "google_search": {} }];
+                    }
+
+                    const result = await callGeminiAPI(payload, config.keys);
+                    
+                    if (result.error) {
+                        document.getElementById('aiTyping').classList.add('hidden');
+                        currentSessionMessages.pop(); 
+                        saveHistory();
+                        const politeError = currentLang === 'fr' 
+                            ? "Je suis actuellement en train de synchroniser mes données avec l'écosystème. Pouvez-vous répéter votre demande dans un instant ?" 
+                            : "I am currently syncing my data with the ecosystem. Could you repeat your request in a moment?";
+                        displayAIMessage(politeError, true, false);
+                    } else {
+                        if (result.text.includes('[ACTION:') || result.text.includes('[SUGGESTION:')) {
+                            const parsedHtml = await parseActionTags(result.text);
+                            document.getElementById('aiTyping').classList.add('hidden');
+                            displayAIMessage(parsedHtml, false, true); 
+                        } else {
+                            document.getElementById('aiTyping').classList.add('hidden');
+                            displayAIMessage(result.text, true, false); 
+                        }
+                        currentSessionMessages.push({ role: "model", parts: [{ text: result.text }] });
+                        saveHistory();
+                    }
+                } catch (e) {
+                    if (e.name === 'AbortError') { displayAIMessage("Generation interrupted.", false); stopGeneration(); return; }
+                    currentSessionMessages.pop();
+                    saveHistory();
+                    document.getElementById('aiTyping').classList.add('hidden'); stopGeneration();
+                    
+                    const politeError = currentLang === 'fr' 
+                        ? "Je suis actuellement en train de synchroniser mes données avec l'écosystème. Pouvez-vous répéter votre demande dans un instant ?" 
+                        : "I am currently syncing my data with the ecosystem. Could you repeat your request in a moment?";
+                    displayAIMessage(politeError, true, false);
+                }
+            }
+
+            async function send() {
+                const val = document.getElementById('userInput').value.trim();
+                if (!val && !currentImageBase64) return;
+                
+                clearSuggestions(); // MODIFICATION ICI AUSSI
+
+                if (!isAuthenticatedByKey) {
+                    if (freeMsgCount >= 20) {
+                        document.getElementById('limitModal').classList.remove('hidden');
+                        updateChatLockState();
+                        return;
+                    }
+                    freeMsgCount++;
+                    localStorage.setItem('lvl_free_msg_count', freeMsgCount);
+                    
+                    if (freeMsgCount >= 20) {
+                        setTimeout(() => { document.getElementById('limitModal').classList.remove('hidden'); }, 2000);
+                    }
+                    updateChatLockState();
+                }
+
+                document.getElementById('userInput').value = ''; document.getElementById('userInput').style.height = '44px';
+                
+                const defaultImgPrompt = currentLang === 'fr' ? "Fais une analyse visuelle profonde et détaillée de cette image." : "Perform a deep and detailed visual analysis of this image.";
+                performGeneration(val || defaultImgPrompt); 
+            }
+
+            document.getElementById('userInput').oninput = function() { this.style.height = 'auto'; this.style.height = (this.scrollHeight) + 'px'; };
+            document.getElementById('userInput').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (isGenerating) stopGeneration(); else send(); } };
+            const sendBtn = document.getElementById('sendBtn');
+            if (sendBtn) { sendBtn.addEventListener('click', (e) => { e.preventDefault(); if (isGenerating) stopGeneration(); else send(); }); }
+        }
+    </script>
+</body>
+</html>
